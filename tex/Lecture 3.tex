@@ -1,0 +1,188 @@
+\allowdisplaybreaks
+\chapter{Optimal State Values and Bellman Optimality Equation}
+If the state value of $\pi_1$ is greater than or equal to that of $\pi_2$ for any state:
+\begin{equation*}
+	v_{\pi_1}(s)\geq v_{\pi_2}(s), \quad \text{for all }s\in \mathcal{S},
+\end{equation*}
+then $\pi_1$ is said to be better than $\pi_2$. \par
+
+\textbf{Definition (Optimal policy and optimal state value)} \par
+A policy $\pi^*$ is optimal if $v_{\pi^*}(s)\geq v_\pi(s)$ for all $s\in\mathcal{S}$ and any other policy $\pi$. The state values of $\pi^*$ are the optimal state values. \\
+
+
+\textbf{Bellman optimality equation (elementwise form)}:
+\begin{equation*}
+	\begin{split}
+		v(s) &= \max_{\pi(s) \in \Pi(s)} \sum_{a \in \mathcal{A}} \pi(a|s) \left( \sum_{r \in \mathcal{R}} p(r|s,a)r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s,a)v(s') \right) \\
+		&= \max_{\pi(s) \in \Pi(s)} \sum_{a \in \mathcal{A}} \pi(a|s) q(s,a) \\
+		&\Downarrow \\
+		&\sum_{a \in \mathcal{A}} \pi(a|s) q(s, a) \leq \sum_{a \in \mathcal{A}} \pi(a|s) \max_{a \in \mathcal{A}} q(s, a) = \max_{a \in \mathcal{A}} q(s, a),
+	\end{split}
+\end{equation*}
+The optimal policy $\pi(s)$ is the one that selects the action that has the greatest value of $q(s,a)$.\\
+
+\textbf{Bellman optimality equation (matrix-vector form)}:
+\begin{equation*}
+	\begin{split}
+		\mathcolor{red}{\boldsymbol{v} &= \max_{\pi \in \Pi} (\boldsymbol{r}_{\pi} + \gamma \boldsymbol{P}_{\pi} \boldsymbol{v})} \\[3mm]
+		\left[ r_{\pi} \right]_{s} &\doteq \sum_{a \in \mathcal{A}} \pi(a|s) \sum_{r \in \mathcal{R}} p(r|s, a) r \\[3mm]
+		\left[ P_{\pi} \right]_{s, s'} &= p(s'|s) \doteq \sum_{a \in \mathcal{A}} \pi(a|s) p(s'|s, a)
+	\end{split}
+\end{equation*}
+\begin{equation*}
+	\max_{\pi} \begin{bmatrix}
+		* \\
+		\vdots \\
+		*
+	\end{bmatrix} 
+	= 
+	\begin{bmatrix}
+		\max_{\pi(s_1)} * \\
+		\vdots \\
+		\max_{\pi(s_n)} *
+	\end{bmatrix}
+\end{equation*}
+
+\textbf{Maximization on the right-hand side of BOE}:
+\begin{equation*}
+	\begin{split}
+		v(s) &= \mathcolor{blue}{\max_{\pi}} \sum_{a} \mathcolor{blue}{\pi(a|s)} \left( \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v(s') \right), \quad \forall s \in \mathcal{S} \\
+		&= \mathcolor{blue}{\max_{\pi}} \sum_{a} \mathcolor{blue}{\pi(a|s)} q(s,a) = \mathcolor{blue}{\max_{\pi}} \left[ \mathcolor{blue}{\pi(a_1|s)} q(s,a_1) + \cdots + \mathcolor{blue}{\pi(a_5|s)} q(s,a_5) \right] \\
+		&\stackrel{\cdot}{=} \mathcolor{blue}{\max_{c_1, \ldots, c_5}} \left[ \mathcolor{blue}{c_1} q(s,a_1) + \cdots + \mathcolor{blue}{c_5} q(s,a_5) \right], \quad\quad c_1 + \cdots + c_5 = 1
+	\end{split}
+\end{equation*}
+\begin{equation*}
+	\Downarrow
+\end{equation*}
+\begin{equation*}
+	\begin{split}
+		v(s) &= \textcolor{red}{\max_{\pi}} \sum_{a} \textcolor{red}{\pi(a|s)} \left( \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v(s') \right), \quad \forall s \in \mathcal{S} \\
+		&= \textcolor{red}{\max_{\pi}} \sum_{a} \textcolor{red}{\pi(a|s)} q(s,a) \\
+		&= \textcolor{blue}{\max_{a \in \mathcal{A}(s)} q(s,a)}
+	\end{split}
+\end{equation*}
+\hspace{22mm}where the optimality is achieved when
+\begin{gather*}
+	\pi(a|s) = 
+	\begin{cases} 
+		1 & a = a^* \\
+		0 & a \neq a^* 
+	\end{cases} \\
+	a^* = \arg\max_{a}q(s,q)
+\end{gather*}
+
+\textbf{Preliminaries: Contraction mapping theorem} \par
+Consider a function $f(x)$, where $x\in\mathbb{R}^d$ and $f:\mathbb{R}^d\to\mathbb{R}^d$. A point $x^*$ is called a fixed point if
+\begin{equation*}
+	f(x^*)=x^*.
+\end{equation*}
+The function $f$ is a \textit{contraction mapping} (or \textit{contractive function}) if there exists $\gamma\in(0, 1)$ such that
+\begin{equation*}
+	\Arrowvert f(x_1)-f(x_2) \Arrowvert\leq\gamma\Arrowvert x_1-x_2\Arrowvert
+\end{equation*}
+for any $x_1, x_2\in\mathbb{R}^d$. \\
+
+\textbf{Theorem (Contraction mapping theorem)}: \par
+ For any equation with the form $x=f(x)$ where $x$ and $f(x)$ are real vectors, if $f$ is a contraction mapping, then the following properties hold.
+
+\begin{itemize}
+	\item Existence: There exists a fixed point $x^*$ satisfying $f(x^*)=x^*$.
+	\item Uniqueness: The fixed point $x^*$ is unique.
+	\item Algorithm: Consider the iterative process:
+	\begin{equation*}
+		x_{k+1}=f(x_k)\quad(k=0, 1, 2, \cdots)
+	\end{equation*}
+	Then, $x_k\to x^*$ as $k\to\infty$ for any initial guess $x_0$. Moreover, the convergence rate is exponentially fast.
+\end{itemize}
+
+\textbf{Theorem (Contraction property)}: \par
+The function $f(\boldsymbol{v})$ on the right-hand side of the BOE is a contraction mapping. In particular, for any $\boldsymbol{v}_1, \boldsymbol{v}_2\in\mathbb{R}^{|\mathcal{S}|}$, it holds that
+\begin{equation*}
+	\Arrowvert f(\boldsymbol{v}_1)-f(\boldsymbol{v}_2)\Arrowvert_\infty\leq\gamma\Arrowvert\boldsymbol{v_1}-\boldsymbol{v}_2\Arrowvert_\infty,
+\end{equation*}
+where $\gamma\in(0, 1)$ is the discount rate, and $\Arrowvert\cdot\Arrowvert_\infty$ is the maximum norm, which is the maximum absolute value of the elements of a vector. \\
+
+\textbf{Solving an optimal policy from the BOE} \par
+\textbf{Theorem (Existence, uniqueness, and algorithm)}: \par
+For the BOE \( v = f(v) = \max_{\pi \in \Pi} (r_\pi + \gamma P_\pi v) \), there always exists a unique solution \( v^* \), which can be solved iteratively by
+\[
+v_{k+1} = f(v_k) = \max_{\pi \in \Pi} (r_\pi + \gamma P_\pi v_k), \quad k = 0, 1, 2, \ldots
+\]
+The value of \( v_k \) converges to \( v^* \) exponentially fast as \( k \to \infty \) given any initial guess \( v_0 \). \\
+
+Solving \( v^* \): If \( v^* \) is a solution of the BOE, then it satisfies
+\[
+v^* = \max_{\pi \in \Pi} (r_\pi + \gamma P_\pi v^*)
+\]
+
+Solving \( \pi^* \): Once the value of \( v^* \) has been obtained, we can easily obtain \( \pi^* \) by solving
+\begin{equation*}
+	\pi^* = \arg\max_{\pi \in \Pi} (r_\pi + \gamma P_\pi v^*)
+\end{equation*}
+\begin{equation*}
+	v^* = r_{\pi^*} + \gamma P_{\pi^*} v^*
+\end{equation*}
+Therefore, \( v^* = v_{\pi^*} \) is the state value of \( \pi^* \), and the BOE is a special Bellman equation whose corresponding policy is \( \pi^* \).\\
+
+\textbf{Policy optimality} \par
+\textbf{Theorem (Optimality of \( v^* \) and \( \pi^* \))}: \par
+The solution \( v^* \) is the optimal state value, and \( \pi^* \) is an optimal policy. That is, for any policy \( \pi \), it holds that
+\[
+v^* = v_{\pi^*} \geq v_\pi,
+\]
+where \( v_\pi \) is the state value of \( \pi \), and \( \geq \) is an elementwise comparison.\\
+
+\textbf{Theorem (Greedy optimal policy)}: \par
+For any \( s \in \mathcal{S} \), the deterministic greedy policy
+\[
+\pi^*(a|s) = 
+\begin{cases} 
+	1, & a = a^*(s), \\
+	0, & a \neq a^*(s), 
+\end{cases}
+\]
+is an optimal policy for solving the BOE. Here,
+\[
+a^*(s) = \arg\max_{a} q^*(a, s),
+\]
+where
+\[
+q^*(s, a) \doteq \sum_{r \in \mathcal{R}} p(r|s, a) r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s, a) v^*(s').
+\] \\
+
+\textbf{Proof of Theorem (Greedy optimal policy)}: \par
+While the matrix-vector form of the optimal policy is \( \pi^* = \arg\max_{\pi} (r_{\pi} + \gamma P_{\pi} v^*) \), its elementwise form is
+\[
+\pi^*(s) = \arg\max_{\pi \in \Pi} \sum_{a \in \mathcal{A}} \pi(a|s) \underbrace{\left( \sum_{r \in \mathcal{R}} p(r|s,a) r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s,a) v^*(s') \right)}_{q^*(s,a)}, \quad s \in \mathcal{S}.
+\]
+
+It is clear that \( \sum_{a \in \mathcal{A}} \pi(a|s) q^*(s,a) \) is maximized if \( \pi(s) \) selects the action with the greatest \( q^*(s,a) \). \\
+
+$\diamond$ \quad Uniqueness of optimal policies: Although the value of $v^*$ is unique, the optimal policy that corresponds to $v^*$ may not be unique.
+
+$\diamond$ \quad Stochasticity of optimal policies: An optimal policy can be either stochastic or deterministic. However, it is certain that there always exists a deterministic optimal policy according to Theorem (Greedy optimal policy). \\
+
+\textbf{Factors that influence optimal policies}
+\begin{equation*}
+	v(s) = \max_{\pi(s) \in \Pi(s)} \sum_{a \in \mathcal{A}} \pi(a|s) \left( \sum_{r \in \mathcal{R}} p(r|s, a) r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s, a) v(s') \right), \quad s \in \mathcal{S}
+\end{equation*}
+
+\begin{itemize}
+	\item[-] the immediate reward $r$
+	\item[-] the discount rate $\gamma$
+	\item[-] the system model $p(s'|s,a)$, $p(r|s,a)$
+\end{itemize}
+\vspace{3mm}
+\textbf{Impact of the discount rate}: \par
+\begin{itemize}
+	\item[-] The optimal policy is \textit{far-sighted} due to the relatively large value of $\gamma$.
+	\item[-] The optimal policy becomes \textit{short-sighted} due to the relatively small value of $\gamma$. 
+\end{itemize} 
+\vspace{3mm}
+\textbf{Impact of the reward values}: \par
+\textbf{Theorem (Optimal policy invariance)}: \par 
+Consider a Markov decision process with \( v^* \in \mathbb{R}^{|\mathcal{S}|} \) as the optimal state value satisfying \( v^* = \max_{\pi \in \Pi} (r_\pi + \gamma P_\pi v^*) \). If every reward \( r \in \mathcal{R} \) is changed by an affine transformation to \( \alpha r + \beta \), where \( \alpha, \beta \in \mathbb{R} \) and \( \alpha > 0 \), then the corresponding optimal state value \( v' \) is also an affine transformation of \( v^* \):
+\[
+v' = \alpha v^* + \frac{\beta}{1 - \gamma} \mathbf{1},
+\]
+where \( \gamma \in (0, 1) \) is the discount rate and \( \mathbf{1} = [1, \ldots, 1]^T \). Consequently, the optimal policy derived from \( v' \) is invariant to the affine transformation of the reward values.

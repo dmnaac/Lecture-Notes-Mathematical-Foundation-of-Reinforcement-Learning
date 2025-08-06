@@ -1,0 +1,63 @@
+\chapter{Basic Conectps}
+
+\textbf{State}: The status of the agent with respect to the environment.
+
+\textbf{State space}: the set of all states $\mathcal{S}=\left\{s_i\right\}^9_i$.
+
+\textbf{Action}: for each state, there are five possible actions, $a_1, \dots, a_5$.
+
+\textbf{Action space of a state}: the set of all possible actions of a state, $\mathcal{A}(s_i)=\left\{a_i\right\}^5_{i=1}$.
+
+\textbf{State transition}: when taking an action, the agent may move from one state to another. State transition probability is used to describe state transition, which could be deterministic or stochastic.
+
+\textbf{Policy}: tells the agent what actions to take at a state.
+
+\textbf{Reward}: a real number we get after taking an action. In general, a positive reward represents encouragement to take such actions, and a negative reward represents punishment to take such actions.
+
+\textbf{Trajectory}: a trajectory is a state-action-reward chain:
+
+\begin{center}
+	\begin{tikzcd}
+		s_1 \arrow[r, "a_2", "r=0" below] & s_2 \arrow[r, "a_3", "r=0" below] & s_5 \arrow[r, "a_3", "r=0" below] & s_8 \arrow[r, "a_2", "r=1" below] & s_9
+	\end{tikzcd}
+\end{center}
+
+\textbf{Return}: the return of a trajectory is the sum of all the rewards collected along the trajectory.
+
+\textbf{Discount rate} $\gamma\in\left[0, 1\right)$
+
+\textbf{Discounted return} $=r_1+\gamma r_2+\gamma^2r_3+\gamma^3r_4+\gamma^4r_5+\dots$
+
+1) The sum becomes finite; 2) Balance the far and near future rewards.
+
+\begin{itemize}
+	\item If $\gamma$ is close to 0, the value of the discounted return is dominated by the rewards obtained in the near future.
+	\item If $\gamma$ is close to 1, the value of the discounted return is dominated by the rewards obtained in the far future.
+\end{itemize}
+
+\textbf{Episode}: A trajectory with some terminal states is called an episode (or a trial). An episode is usually assumed to be a finite trajectory.
+
+\textbf{Markov decision process (MDP)}:
+
+Key elements of MDP:
+\begin{itemize}
+	\item Sets:
+	\begin{itemize}
+		\item[$\bullet$] State: the set of states $\mathcal{S}$
+		\item[$\bullet$] Action: the set of actions $\mathcal{A}(s)$ is associated for state $s \in \mathcal{S}$.
+		\item[$\bullet$] Reward: the set of rewards $\mathcal{R}(s,a)$.
+	\end{itemize}
+	\item Probability distribution:
+	\begin{itemize}
+		\item[$\bullet$] State transition probability: at state $s$, taking action $a$, the probability to transit to state $s'$ is $p(s'|s,a)$
+		\item[$\bullet$] Reward probability: at state $s$, taking action $a$, the probability to get reward $r$ is $p(r|s,a)$
+	\end{itemize}
+	\item Policy: at state $s$, the probability to choose action $a$ is $\pi(a|s)$
+	\item Markov property: memoryless property
+	\[
+	p(s_{t+1}|a_t, s_t, \ldots, a_0, s_0) = p(s_{t+1}|a_t, s_t),
+	\]
+	\[
+	p(r_{t+1}|a_t, s_t, \ldots, a_0, s_0) = p(r_{t+1}|a_t, s_t).
+	\]
+\end{itemize}
