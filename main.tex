@@ -3,6 +3,9 @@
 \usepackage{amsmath,amssymb}
 \usepackage{parskip}
 \usepackage{tikz-cd}
+\usepackage{fontawesome5}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \geometry{
 	a4paper,
@@ -12,13 +15,14 @@
 	bottom=2cm}
 	
 \renewcommand{\chaptername}{Lecture}
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}:}
 
 \begin{document}
 	\input{tex/titlepage.tex}
 	\input{tex/Lecture 1 Basic Concepts.tex}
 	\input{tex/Lecture 2 Bellman Equation.tex}
 	\input{tex/Lecture 3.tex}
-	
+	\input{tex/Lecture 4.tex}
 
 
 
