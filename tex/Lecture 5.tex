@@ -1,0 +1,30 @@
+\allowdisplaybreaks
+\chapter{Monte Carlo Methods}
+\begin{center}
+	\begin{tikzpicture}
+		\node[entity](parent){Optimal Policies};
+		\node[left=of parent, attribute](model){Model};
+		\node[right=of parent, attribute](data){Data};
+		\node[below=of parent, attribute, dashed](learning){Learning};
+		\draw[- Latex] (model) -- (parent);
+		\draw[- Latex] (data) -- (parent);
+		\draw[- Latex, dashed] (data) to[out=-120, in=0] (learning);
+		\draw[- Latex, dashed] (learning) to[out=180, in=-60] (model);
+		\draw[-Latex, dashed] (learning) -- (parent);
+	\end{tikzpicture}
+\end{center}
+
+\section*{Mean Estimation}
+\begin{itemize}
+	\item[$\diamond$] Model-based 
+\end{itemize}
+\begin{equation*}
+	\mathbb{E}[X] = \sum_{x \in \mathcal{X}} p(x) x
+\end{equation*}
+\begin{itemize}
+	\item[$\diamond$] Model-free 
+\end{itemize}
+\begin{equation*}
+	\mathbb{E}[X] \approx \bar{x} = \frac{1}{n} \sum_{j=1}^{n} x_j
+\end{equation*}
+\hspace{1em} where $x_j$ is the samples of $X$. When $n\to\infty, \bar{x}\to\mathbb{E}[X]$.
