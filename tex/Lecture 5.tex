@@ -28,3 +28,16 @@
 	\mathbb{E}[X] \approx \bar{x} = \frac{1}{n} \sum_{j=1}^{n} x_j
 \end{equation*}
 \hspace{1em} where $x_j$ is the samples of $X$ and they must be independent and identically distributed. When $n\to\infty, \bar{x}\to\mathbb{E}[X]$.
+
+\section*{MC Basic}
+\begin{center}
+	\begin{tikzpicture}[scale=1.0]
+		\draw[rounded corners=10,thick]	(0,0) rectangle (6,5)
+		node[above left] {Policy Iteration};
+		\node[attribute, text width=35mm, align=center](eva) at (3,3.5) {Model-based Policy Evaluation}
+		child[level distance=20mm, align=center, edge from parent/.style={draw, -latex}] {node[attribute]{Policy Improvement}};
+		\draw[rounded corners=10, thick] (8,0) rectangle (14, 5) node[above left] {MC Basic};
+		\node[attribute, text width=35mm, align=center](mcb) at (11, 3.5) {Model-free MC Estimation};
+		\draw[-latex, dashed] (mcb) -- (eva);
+	\end{tikzpicture}
+\end{center}
