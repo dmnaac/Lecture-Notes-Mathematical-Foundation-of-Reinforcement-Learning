@@ -41,3 +41,19 @@
 		\draw[-latex, dashed] (mcb) -- (eva);
 	\end{tikzpicture}
 \end{center}
+
+\begin{itemize}
+	\item[\faPen] Model-based
+\end{itemize}
+\begin{equation*}
+	q_{\pi_k}(s,a) = \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v_{\pi_k}(s')
+\end{equation*}
+\begin{itemize}
+	\item[\faPen] Model-free 
+\end{itemize}
+\begin{align*}
+	q_{\pi_k}(s, a) &= \mathbb{E}[G_t \mid S_t = s, A_t = a] \\
+	&= \mathbb{E}[R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \ldots \mid S_t = s, A_t = a] \\
+	&\approx \frac{1}{n} \sum_{i=1}^{n} G_{\pi_k}^{(i)}(s, a)
+\end{align*}
+\faSignature\ The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
