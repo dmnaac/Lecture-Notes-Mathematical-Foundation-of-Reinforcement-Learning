@@ -57,3 +57,28 @@
 	&\approx \frac{1}{n} \sum_{i=1}^{n} G_{\pi_k}^{(i)}(s, a)
 \end{align*}
 \faSignature\ The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
+
+\subsection*{Episode Length and Sparse Rewards}
+\begin{itemize}
+	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
+	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
+	\item[\faPen] \textbf{Sparse reward}: refers to the scenario in which no positive rewards can be obtained unless the target is reached.
+\end{itemize}
+
+\section*{MC Exploring Starts}
+\begin{itemize}
+	\item[\faAngleDoubleRight] Every time a state-action pair appears in an episode, it is called a \textit{visit}.
+\end{itemize}
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 5.2:} MC Exploring Starts (an efficient variant of MC Basic)}
+	\label{alg:mc_exploring}
+	\textbf{Output:} optimal policy \\
+	
+	\begin{algorithmic}[1]
+		\State Initialize $\pi_0(a|s)$ and $q(s,a)$ for all $(s,a)$,
+		Returns$(s,a)=0$, Num$(s,a)=0$ for all $(s,a)$;
+		\For{each episode}
+			
+	\end{algorithmic}
+\end{algorithm}
