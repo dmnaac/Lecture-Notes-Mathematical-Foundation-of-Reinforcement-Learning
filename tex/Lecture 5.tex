@@ -1,73 +1,80 @@
 \allowdisplaybreaks
 \chapter{Monte Carlo Methods}
 \begin{center}
+	\begingroup
+	\newcommand{\customscale}{0.8}
 	\begin{tikzpicture}
-		\node[entity](parent){Optimal Policies};
-		\node[left=of parent, attribute](model){Model};
-		\node[right=of parent, attribute](data){Data};
-		\node[below=of parent, attribute, dashed](learning){Learning};
+		\node[entity,scale=\customscale](parent){Optimal Policies};
+		\node[left=of parent, attribute,scale=\customscale](model){Model};
+		\node[right=of parent, attribute,scale=\customscale](data){Data};
+		\node[below=of parent, attribute, dashed, scale=\customscale](learning){Learning};
 		\draw[- Latex] (model) -- (parent);
 		\draw[- Latex] (data) -- (parent);
 		\draw[- Latex, dashed] (data) to[out=-120, in=0] (learning);
 		\draw[- Latex, dashed] (learning) to[out=180, in=-60] (model);
 		\draw[-Latex, dashed] (learning) -- (parent);
 	\end{tikzpicture}
+	\endgroup
 \end{center}
 
 \section*{Mean Estimation}
 \begin{itemize}
-	\item[$\diamond$] Model-based 
+	\item[{\faBookmark[regular]}] Model-based 
 \end{itemize}
 \begin{equation*}
 	\mathbb{E}[X] = \sum_{x \in \mathcal{X}} p(x) x
 \end{equation*}
 \begin{itemize}
-	\item[$\diamond$] Model-free 
+	\item[{\faBookmark[regular]}] Model-free 
 \end{itemize}
 \begin{equation*}
 	\mathbb{E}[X] \approx \bar{x} = \frac{1}{n} \sum_{j=1}^{n} x_j
 \end{equation*}
-\hspace{1em} where $x_j$ is the samples of $X$ and they must be independent and identically distributed. When $n\to\infty, \bar{x}\to\mathbb{E}[X]$.
+\hspace{2.4em} where $x_j$ is the samples of $X$ and they must be independent and identically distributed. 
+
+\hspace{2.4em} When $n\to\infty, \bar{x}\to\mathbb{E}[X]$.
 
 \section*{MC Basic}
 \begin{center}
 	\begin{tikzpicture}[scale=0.8]
-		\draw[rounded corners=10,thick]	(0,0) rectangle (6,5)
+		\draw[rounded corners,thick]	(0,0) rectangle (4.5,1.5)
 		node[above left] {Policy Iteration};
-		\node[attribute, text width=30mm, align=center, inner sep=1pt](eva) at (3,3.7) {\small Model-based Policy Evaluation}
-		child[level distance=25mm, align=center, edge from parent/.style={draw, -latex}] {node[attribute, inner sep=1pt, text width=30mm]{\small Policy\\ Improvement}};
-		\draw[rounded corners=10, thick] (8,0) rectangle (14, 5) node[above left] {MC Basic};
-		\node[attribute, text width=30mm, align=center, inner sep=1pt](mcb) at (11, 3.7) {\small Model-free MC Estimation};
-		\draw[-latex, dashed] (mcb) -- (eva);
+		\node[text width=30mm, align=center, inner sep=1pt] at (2.25,0.75) {\small Model-based Policy Evaluation};
+		\draw[rounded corners, thick] (8,0) rectangle (12.5, 1.5) node[above left] {MC Basic};
+		\node[text width=30mm, align=center, inner sep=1pt] at (10.25, 0.75) {\small Model-free MC Estimation};
+		\draw[latex -] (5.5,0.75) -- (7,0.75);
 	\end{tikzpicture}
 \end{center}
+\vspace{5mm}
 
 \begin{itemize}
-	\item[\faPen] Model-based
+	\item[{\faBookmark[regular]}] Model-based
 \end{itemize}
 \begin{equation*}
 	q_{\pi_k}(s,a) = \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v_{\pi_k}(s')
 \end{equation*}
 \begin{itemize}
-	\item[\faPen] Model-free 
+	\item[{\faBookmark[regular]}] Model-free 
 \end{itemize}
 \begin{align*}
 	q_{\pi_k}(s, a) &= \mathbb{E}[G_t \mid S_t = s, A_t = a] \\
 	&= \mathbb{E}[R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \ldots \mid S_t = s, A_t = a] \\
 	&\approx \frac{1}{n} \sum_{i=1}^{n} G_{\pi_k}^{(i)}(s, a)
 \end{align*}
-\faSignature\ The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
+\begin{itemize}
+	\item[{\faBookmark[regular]}] The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
+\end{itemize}
 
 \subsection*{Episode Length and Sparse Rewards}
 \begin{itemize}
-	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
-	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
-	\item[{\faBookmark[regular]}] \textbf{Sparse reward}: refers to the scenario in which no positive rewards can be obtained unless the target is reached.
+	\item[{\faBookmark[regular]}] episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
+	\item[{\faBookmark[regular]}] episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
+	\item[{\faBookmark[regular]}] Sparse reward refers to the scenario in which no positive rewards can be obtained unless the target is reached.
 \end{itemize}
 
 \section*{MC Exploring Starts}
 \begin{itemize}
-	\item[\faAngleDoubleRight] Every time a state-action pair appears in an episode, it is called a \emph{visit}.
+	\item[{\faBookmark[regular]}] Every time a state-action pair appears in an episode, it is called a \emph{visit}.
 \end{itemize}
 
 \begin{algorithm}[H]
@@ -137,12 +144,12 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 \subsection*{Algorithm description}
 \begin{center}
 	\begin{tikzpicture}
-		\draw[rounded corners] (0,0) rectangle (3.5, 1.5)
+		\draw[rounded corners,thick] (0,0) rectangle (3.5, 1.5)
 		node[above left](node1){MC Exploring Starts}
 		node[above=-1mm of node1.north east, anchor=south east]{MC Basic or};
 		\node[text width=30mm, align=center] at(1.75, 0.75) {Greedy policy improvement};
 		
-		\draw[rounded corners] (6,0) rectangle (9.5, 1.5)
+		\draw[rounded corners,thick] (6,0) rectangle (9.5, 1.5)
 		node[above left]{MC $\epsilon$-Greedy};
 		\node[text width=30mm, align=center] at(7.75, 0.75) {$\epsilon$-greedy policy improvement};
 		
