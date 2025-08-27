@@ -31,13 +31,13 @@
 
 \section*{MC Basic}
 \begin{center}
-	\begin{tikzpicture}[scale=1.0]
+	\begin{tikzpicture}[scale=0.8]
 		\draw[rounded corners=10,thick]	(0,0) rectangle (6,5)
 		node[above left] {Policy Iteration};
-		\node[attribute, text width=35mm, align=center](eva) at (3,3.5) {Model-based Policy Evaluation}
-		child[level distance=20mm, align=center, edge from parent/.style={draw, -latex}] {node[attribute]{Policy Improvement}};
+		\node[attribute, text width=30mm, align=center, inner sep=1pt](eva) at (3,3.7) {\small Model-based Policy Evaluation}
+		child[level distance=25mm, align=center, edge from parent/.style={draw, -latex}] {node[attribute, inner sep=1pt, text width=30mm]{\small Policy\\ Improvement}};
 		\draw[rounded corners=10, thick] (8,0) rectangle (14, 5) node[above left] {MC Basic};
-		\node[attribute, text width=35mm, align=center](mcb) at (11, 3.5) {Model-free MC Estimation};
+		\node[attribute, text width=30mm, align=center, inner sep=1pt](mcb) at (11, 3.7) {\small Model-free MC Estimation};
 		\draw[-latex, dashed] (mcb) -- (eva);
 	\end{tikzpicture}
 \end{center}
@@ -62,30 +62,138 @@
 \begin{itemize}
 	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
 	\item[\faAngleDoubleRight] episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
-	\item[\faPen] \textbf{Sparse reward}: refers to the scenario in which no positive rewards can be obtained unless the target is reached.
+	\item[{\faBookmark[regular]}] \textbf{Sparse reward}: refers to the scenario in which no positive rewards can be obtained unless the target is reached.
 \end{itemize}
 
 \section*{MC Exploring Starts}
 \begin{itemize}
-	\item[\faAngleDoubleRight] Every time a state-action pair appears in an episode, it is called a \textit{visit}.
+	\item[\faAngleDoubleRight] Every time a state-action pair appears in an episode, it is called a \emph{visit}.
 \end{itemize}
 
 \begin{algorithm}[H]
 	\caption*{\textbf{Algorithm 5.2:} MC Exploring Starts (an efficient variant of MC Basic)}
 	\label{alg:mc_exploring}
-	\textbf{Output:} optimal policy \\
+	\textbf{Output:} optimal policy \vspace{3mm}
 	
 	\begin{algorithmic}[1]
 		\State Initialization: $\pi_0(a|s), q(s|a)$, Returns$(s,a)=0$, Num$(s,a)=0$ for all $(s,a)$;
-		\For{each episode} \Comment{Episode generation}
+		\Repeat
 			\State $(s_0,a_0) \leftarrow (s_*,a_*)$; \Comment{\small Ensure all pairs can be possibly selected (exploring-starts condition)}
-			\State Episode($T,\pi_0$) $\text{epi}_{\pi_0}=s_0,a_0,r_1, \dots, s_{T-1},a_{T-1},r_T$;
+			\State Episode($T,\pi_0$) $\text{epi}_{\pi_0}=s_0,a_0,r_1, \dots, s_{T-1},a_{T-1},r_T$; \Comment{Episode generation}
 			\State $g \leftarrow 0$;
 			\For {each step of $\text{epi}_{\pi_0}$, starting from $t=T-1$}
 				\State $g \leftarrow \gamma g+r_{t+1}$;
 				\State Returns$(s_t,a_t) \leftarrow$ Returns$(s_t,a_t)+g$;
 				\State Num$(s_t,a_t) \leftarrow$ Num$(s_t,a_t)+1$;
+				\State $q(s_t,a_t) \leftarrow \text{Returns}(s_t,a_t)/\text{Num}(s_t,a_t)$;\Comment{Policy evaluation}
+				\If{$a==\arg\max_a q(s_t,a)$} \Comment{Policy improvement}
+					\State $\pi(a|s_t)=1$;
+				\Else
+					\State $\pi(a|s_t)=0$;
+				\EndIf
 			\EndFor
-		\EndFor
+		\Until{Convergence}
 	\end{algorithmic}
 \end{algorithm}
+
+The \emph{exploring starts} condition requires sufficiently many episodes starting from \emph{every} state-action pair. However, this condition is difficult to meet in many applications, especially those involving physical interactions with environments.
+
+\section*{MC $\epsilon$-Greedy: Learning without Exploring Starts}
+\subsection*{$\epsilon$-greedy policies}
+\begin{itemize}
+	\item[{\faBookmark[regular]}] A policy is \emph{soft} if it assigns a positive probability to every action in every state, thereby satisfying the exploring starts condition.
+\end{itemize}
+
+\begin{itemize}
+	\item[{\faBookmark[regular]}] An $\epsilon$-greedy policy is a stochastic policy that has a higher chance of choosing the \emph{greedy action} and the same positive probability of taking any other action.
+\end{itemize}
+\begin{equation*}
+	\pi(a|s) = 
+	\begin{cases} 
+		1 - \dfrac{\epsilon}{|\mathcal{A}(s)|} \big( |\mathcal{A}(s)| - 1 \big), & \text{for the greedy action}, \\[5mm]
+		\dfrac{\epsilon}{|\mathcal{A}(s)|}, & \text{for the other } |\mathcal{A}(s)| - 1 \text{ actions},
+	\end{cases}
+\end{equation*}
+\hspace{2.4em} where $\epsilon\in [0, 1]$ and $|\mathcal{A}(s)|$ denotes the number of actions associated with $s$.\\
+
+\hspace{2.4em} When $\epsilon=0$, $\epsilon$-greedy becomes greedy,
+\begin{equation*}
+	\pi(a|s) = 
+	\begin{cases} 
+		1, & \text{for the greedy action}, \\
+		0, & \text{for the other } |\mathcal{A}(s)| - 1 \text{ actions}.
+	\end{cases}
+\end{equation*}
+
+\hspace{2.4em} When $\epsilon=1$,
+\begin{equation*}
+	\pi(a|s) = 
+	\begin{cases} 
+		\dfrac{1}{|\mathcal{A}(s)|}, & \text{for the greedy action}, \\[5mm]
+		\dfrac{1}{|\mathcal{A}(s)|}, & \text{for the other } |\mathcal{A}(s)| - 1 \text{ actions}.
+	\end{cases}
+\end{equation*}
+
+\subsection*{Algorithm description}
+\begin{center}
+	\begin{tikzpicture}
+		\draw[rounded corners] (0,0) rectangle (3.5, 1.5)
+		node[above left](node1){MC Exploring Starts}
+		node[above=-1mm of node1.north east, anchor=south east]{MC Basic or};
+		\node[text width=30mm, align=center] at(1.75, 0.75) {Greedy policy improvement};
+		
+		\draw[rounded corners] (6,0) rectangle (9.5, 1.5)
+		node[above left]{MC $\epsilon$-Greedy};
+		\node[text width=30mm, align=center] at(7.75, 0.75) {$\epsilon$-greedy policy improvement};
+		
+		\draw[-latex] (5.5,0.75) -- (4,0.75);
+	\end{tikzpicture}
+\end{center}
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 5.3:} MC $\epsilon$-Greedy (a variant of MC Exploring Starts)}
+	\label{alg:mc_e_greedy}
+	\textbf{Output:} optimal policy \vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\State Initialization: $\pi_0(a|s), q(s|a)$, Returns$(s,a)=0$, Num$(s,a)=0$ for all $(s,a)$, $\epsilon\in\left(0,1\right]$;
+		\Repeat
+		\State $(s_0,a_0) \leftarrow (s_*,a_*)$; \Comment{\small Ensure all pairs can be possibly selected (exploring-starts condition)}
+		\State Episode($T,\pi_0$) $\text{epi}_{\pi_0}=s_0,a_0,r_1, \dots, s_{T-1},a_{T-1},r_T$; \Comment{Episode generation}
+		\State $g \leftarrow 0$;
+		\For {each step of $\text{epi}_{\pi_0}$, starting from $t=T-1$}
+		\State $g \leftarrow \gamma g+r_{t+1}$;
+		\State Returns$(s_t,a_t) \leftarrow$ Returns$(s_t,a_t)+g$;
+		\State Num$(s_t,a_t) \leftarrow$ Num$(s_t,a_t)+1$;
+		\State $q(s_t,a_t) \leftarrow \text{Returns}(s_t,a_t)/\text{Num}(s_t,a_t)$;\Comment{Policy evaluation}
+		\If{$a==\arg\max_a q(s_t,a)$} \Comment{Policy improvement}
+		\State $\pi(a|s_t) = 1 - \dfrac{\epsilon}{|\mathcal{A}(s)|} \big( |\mathcal{A}(s)| - 1 \big)$
+		\Else
+		\State $\pi(a|s_t) = \dfrac{\epsilon}{|\mathcal{A}(s)|}$;
+		\EndIf
+		\EndFor
+		\Until{Convergence}
+	\end{algorithmic}
+\end{algorithm}
+
+\section*{Exploration and Exploitation of $\epsilon$-greedy Policies}
+\begin{itemize}
+	\item[{\faBookmark[regular]}] Exploration means the policy can possibly take as many actions as possible.
+	\item[{\faBookmark[regular]}] Exploitation means the improved policy should take the greedy action that has the greatest action value.
+\end{itemize}
+\vspace{5mm}
+\begin{center}
+	\begin{tikzpicture}
+		\node[text width=20mm, align=center] at(0,0) {Exploitation\\(optimality)};
+		\draw[latex-latex] (1.5,0) -- (6.5,0);
+		\node[text width=20mm] at(7.7,0) {Exploration};
+		
+		\draw[thick] (1.5,0.2) -- (1.5,-0.2) node[above=5mm] {$0$};
+		\draw[thick] (6.5,0.2) -- (6.5,-0.2) node[above=5mm] {$1$};
+		\draw[red] (3.5,0.2) -- (3.5,0) node[above=2mm, red] {$\epsilon$} ;
+	\end{tikzpicture}
+\end{center}
+\vspace{5mm}
+\begin{itemize}
+	\item[\faAngleDoubleRight] A common strategy involves initializing $\epsilon$ with a high value to promote extensive exploration, followed by a gradual reduction to ensure convergence toward an optimal policy.
+\end{itemize}
