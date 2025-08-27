@@ -76,9 +76,16 @@
 	\textbf{Output:} optimal policy \\
 	
 	\begin{algorithmic}[1]
-		\State Initialize $\pi_0(a|s)$ and $q(s,a)$ for all $(s,a)$,
-		Returns$(s,a)=0$, Num$(s,a)=0$ for all $(s,a)$;
-		\For{each episode}
-			
+		\State Initialization: $\pi_0(a|s), q(s|a)$, Returns$(s,a)=0$, Num$(s,a)=0$ for all $(s,a)$;
+		\For{each episode} \Comment{Episode generation}
+			\State $(s_0,a_0) \leftarrow (s_*,a_*)$; \Comment{\small Ensure all pairs can be possibly selected (exploring-starts condition)}
+			\State Episode($T,\pi_0$) $\text{epi}_{\pi_0}=s_0,a_0,r_1, \dots, s_{T-1},a_{T-1},r_T$;
+			\State $g \leftarrow 0$;
+			\For {each step of $\text{epi}_{\pi_0}$, starting from $t=T-1$}
+				\State $g \leftarrow \gamma g+r_{t+1}$;
+				\State Returns$(s_t,a_t) \leftarrow$ Returns$(s_t,a_t)+g$;
+				\State Num$(s_t,a_t) \leftarrow$ Num$(s_t,a_t)+1$;
+			\EndFor
+		\EndFor
 	\end{algorithmic}
 \end{algorithm}
