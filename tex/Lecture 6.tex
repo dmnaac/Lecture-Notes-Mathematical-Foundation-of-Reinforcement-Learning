@@ -1,0 +1,230 @@
+\allowdisplaybreaks
+\chapter{Stochastic Approximation}
+\section*{Mean Estimation}
+\begin{itemize}
+	\item Non-incremental
+\end{itemize}
+\begin{equation*}
+	\mathbb{E}[X] \approx \bar{x} := \frac{1}{N} \sum_{i=1}^{N} x_i
+\end{equation*}
+\begin{itemize}
+	\item Incremental
+\end{itemize}
+\begin{equation*}
+	w_{k+1} = w_k - \frac{1}{k}(w_k - x_k)
+\end{equation*}
+
+\section*{Robbins-Monro Algorithm}
+The RM algorithm that can solve $g(w)=0$ is
+\begin{equation*}
+	w_{k+1} = w_k - a_k \tilde{g}(w_k, \eta_k), \qquad k = 1, 2, 3, \ldots
+\end{equation*}
+where
+\begin{itemize}
+	\item $w_k$ is the $k$th estimate of the root $w^*$
+	\item $\tilde{g}(w_k, \eta_k)=g(w_k)+\eta_k$ is the $k$th noisy observation
+	\item $a_k$ is a \emph{positive} coefficient.
+\end{itemize}
+\subsection*{Convergence properties}
+\begin{center}
+	\textcolor{red}{$w_{k+1}$ is closer to $w^*$ than $w_k$}
+\end{center}
+\begin{itemize}
+	\item When \( w_k > w^* \), we have \( g(w_k) > 0 \). Then, \\
+	\( w_{k+1} = w_k - a_k g(w_k) < w_k \) and hence \( w_{k+1} \) is closer to \( w^* \) than \( w_k \).
+	\item When \( w_k < w^* \), we have \( g(w_k) < 0 \). Then, \\
+	\( w_{k+1} = w_k - a_k g(w_k) > w_k \) and \( w_{k+1} \) is closer to \( w^* \) than \( w_k \).
+\end{itemize}
+\subsection*{Theorem (Robbins-Monro theorem):}
+In the Robbins-Monro algorithm, if
+\begin{enumerate}[label={\arabic*)}]
+	\item \( 0 < c_1 \leq \nabla_w g(w) \leq c_2 \) for all \( w \);
+	\item \( \sum_{k=1}^{\infty} a_k = \infty \)\quad and \quad \( \sum_{k=1}^{\infty} a_k^2 < \infty \);
+	\item \( \mathbb{E}[\eta_k | \mathcal{H}_k] = 0 \)\quad and \quad \( \mathbb{E}[\eta_k^2 | \mathcal{H}_k] < \infty \);
+\end{enumerate}
+where \( \mathcal{H}_k = \{ w_k, w_{k-1}, \ldots \} \), then \( w_k \) converges with probability 1 (w.p.1) to the root \( w^* \) satisfying \( g(w^*) = 0 \).
+\vspace{5mm}
+\begin{itemize}
+	\item[{\faBookmark[regular]}] $w_k$ \emph{converges with probability 1} means that as $k \to \infty$ $w_k$ gets closer and closer to some fixed value -- almost surely.
+	\item[] In probability terms, ``with probability 1'' is called almost sure convergence. It means that the set of outcomes where $w_k$ does not converge has probability zero. So while there might be some extremely rare scenarios where it does not converge, those are so rare they are considered negligible.
+\end{itemize}
+\vspace{5mm}
+Explanation of the three conditions:
+\begin{enumerate}[label={\arabic*)}]
+	\item \( 0 < c_1 \leq \nabla_w g(w) \leq c_2 \) for all \( w \)
+	\begin{itemize}
+		\item \( g \) to be \textcolor{blue}{monotonically increasing}, which ensures that the root of \( g(w) = 0 \) exists and is unique
+		\item The gradient is bounded from the above.
+	\end{itemize}
+	\vspace{3mm}
+	\item \( \sum_{k=1}^{\infty} a_k = \infty \) and \( \sum_{k=1}^{\infty} a_k^2 < \infty \)
+	\begin{itemize}
+		\item The condition of \( \sum_{k=1}^{\infty} a_k^2 < \infty \) ensures that $\mathcolor{blue}{a_k \to 0}$ \textcolor{blue}{as} $\mathcolor{blue}{k \to \infty}$.
+		\item The condition of \( \sum_{k=1}^{\infty} a_k = \infty \) ensures that $\mathcolor{blue}{a_k}$ \textcolor{blue}{do not converge to zero too fast}.
+	\end{itemize}
+	\vspace{3mm}
+	\item \( \mathbb{E}[\eta_k | \mathcal{H}_k] = 0 \) and \( \mathbb{E}[\eta_k^2 | \mathcal{H}_k] < \infty \)
+	\begin{itemize}
+		\item An important special case is that \( \{\eta_k\} \) is an i.i.d. stochastic sequence satisfying \( \mathbb{E}[\eta_k] = 0 \) and \( \mathbb{E}[\eta_k^2] < \infty \). The observation error \( \eta_k \) is not required to be Gaussian.
+	\end{itemize}
+\end{enumerate}
+\vspace{5mm}
+\begin{itemize}
+	\item[{\faBookmark[regular]}] \( a_k \) is often selected as a \textcolor{blue}{sufficiently small constant} in many RL algorithms. Although the second condition is not satisfied in this case, the algorithm can still work effectively.
+\end{itemize}
+
+\section*{Stochastic Gradient Descent}
+To solve the following optimization problem
+\begin{equation*}
+	\min_w J(w) = \mathbb{E}\left[ f(w,X) \right]
+\end{equation*}
+where
+\begin{itemize}
+	\item \( w \) is the parameter to be optimized;
+	\item \( X \) is a random variable, the expectation is with respect to \( X \);
+	\item \( w \) and \(X\) can be either scalars or vectors. The function \(f(\cdot)\) is a scalar.
+\end{itemize}
+\subsection*{Method 1: Gradient Descent (GD)}
+\begin{equation*}
+	w_{k+1} = w_k - \alpha_k \nabla_w \mathbb{E}[f(w_k, X)] = w_k - \alpha_k \mathbb{E}[\nabla_w f(w_k, X)]
+\end{equation*}
+The expected value is difficult to obtain.
+\subsection*{Method 2: Batch Gradient Descent (BGD)}
+\begin{gather*}
+	\mathbb{E}[\nabla_w f(w_k, X)] \approx \frac{1}{n} \sum_{i=1}^{n} \nabla_w f(w_k, x_i) \\
+	w_{k+1} = w_k - \alpha_k \frac{1}{n} \sum_{i=1}^{n} \nabla_w f(w_k, x_i).
+\end{gather*}
+It requires many samples in each iteration for each \(w_k\).
+\subsection*{Method 3: Stochastic Gradient Descent (SGD)}
+\begin{equation*}
+	w_{k+1} = w_k - \alpha_k \nabla_w f(w_k, x_k)
+\end{equation*}
+\begin{itemize}
+	\item Compared to the gradient descent method: Replace the \textcolor{blue}{true gradient} \( \mathbb{E}[\nabla_w f(w_k, X)] \) by the \textcolor{blue}{stochastic gradient} \( \nabla_w f(w_k, x_k) \).
+	\item Compared to the batch gradient descent method: let \( n = 1 \).
+\end{itemize}
+\subsection*{Convergence}
+\subsubsection*{Convergence analysis}
+\begin{center}
+	\begin{tikzpicture}
+		\node(gd){\( w_{k+1}=w_k-\alpha_k\mathbb{E}\left[\nabla_w f(w_k,X)\right] \)};
+		\draw[dashed] (0,-0.5) rectangle (2.8,0.5);
+		\node(arrow) at(0,-1) {\(\Downarrow\)};
+		\node(sgd) at(0,-2) {\( w_{k+1}=w_k-\alpha_k\nabla_wf(w_,x_k) \)};
+		\draw[dashed] (0.4,-2.5) rectangle (2.4, -1.5);
+		\draw[-latex, dashed] (3.0,0) to[out=0, in=0] node[right, scale=0.8]{Noisy measurement} (2.5, -2);
+		\node at(0,-3) {\(\Downarrow\)};
+		\node at(0,-4) {\( \nabla_w f(w_k, x_k) = \mathbb{E}[\nabla_w f(w, X)] + \underbrace{\nabla_w f(w_k, x_k) - \mathbb{E}[\nabla_w f(w, X)]}_{\eta} \)};
+	\end{tikzpicture}
+\end{center}
+\textcolor{red}{SGD is a special RM algorithm.}
+\subsubsection*{Convergence pattern}
+\begin{align*}
+	\delta_k &\doteq \frac{\vert \nabla_w f(w_k, x_k) - \mathbb{E}[\nabla_w f(w_k, X)] \vert}{\vert \mathbb{E}[\nabla_w f(w_k, X)] \vert} = \frac{\vert \nabla_w f(w_k, x_k) - \mathbb{E}[\nabla_w f(w_k, X)] \vert}{\vert \mathbb{E}[\nabla_w f(w_k, X)] - \mathbb{E}[\nabla_w f(w^*, X)] \vert} \\[2mm]
+	&= \frac{\vert \nabla_w f(w_k, x_k) - \mathbb{E}[\nabla_w f(w_k, X)] \vert}{\vert \mathbb{E}[\nabla_w^2 f(\tilde{w}_k, X) (w_k - w^*)] \vert}
+\end{align*}
+where \(\tilde{w}_k\in\left[w_, w^*\right]\).
+\vspace{5mm}
+
+Suppose \(\nabla_w^2f\geq c>0\) for all \(w, X\)
+\begin{align*}
+	\vert \mathbb{E}[\nabla_w^2 f(\tilde{w}_k, X) (w_k - w^*)] \vert &= \vert \mathbb{E}[\nabla_w^2 f(\tilde{w}_k, X)] (w_k - w^*) \vert \\
+	&= \vert \mathbb{E}[\nabla_w^2 f(\tilde{w}_k, X)] \vert \vert (w_k - w^*) \vert \geq c \vert w_k - w^* \vert \\
+	&\Downarrow \\
+	\delta_k &\leq \frac{\bigl|\overbrace{\nabla_w f(w_k, x_k)}^{\text{stochastic gradient}} - \overbrace{\mathbb{E}[\nabla_w f(w_k, X)]}^{\text{true gradient}} \bigr|}{\underbrace{c|w_k - w^*|}_{\text{distance to the optimal solution}}}.
+\end{align*}
+
+The above equation suggests an interesting convergence pattern of SGD.
+\begin{itemize}
+	\item The relative error $\delta_k$ is inversely proportional to $|w_k - w^*|$.
+	\item When $|w_k - w^*|$ is large, $\delta_k$ is small and SGD behaves like GD.
+	\item When $w_k$ is close to $w^*$, the relative error may be large and the convergence exhibits more randomness in the neighborhood of $w^*$.
+\end{itemize}
+
+\subsection*{BGD, MBGD and SGD}
+\begin{figure}[htbp]
+	\centering
+	\begin{subfigure}[b]{0.45\textwidth}
+		\centering
+		\begin{tikzpicture}
+			\draw (0,0) ellipse (3cm and 2cm);
+			\draw (0.4,0) ellipse (2.5cm and 1.7cm);
+			\draw (0.8,0) ellipse (2cm and 1.4cm);
+			\draw (1.22,0) ellipse (1.5cm and 1.1cm);
+			\draw (1.64,0) ellipse (1cm and 0.8cm);
+			
+			\node at (2.236,0) {$+$};
+			
+			\draw[red, -latex, line width=1.5pt] (-3, 0) -- (-2.1, 0);
+			\draw[red, -latex, line width=1.5pt] (-2.1, 0) -- (-1.2, 0);
+			\draw[red, -latex, line width=1.5pt] (-1.2, 0) -- (-0.28, 0);
+			\draw[red, -latex, line width=1.5pt] (-0.28, 0) -- (0.64, 0);
+			\draw[red, -latex, line width=1.5pt] (0.64, 0) -- (2, 0);
+			
+			\node[above, font=\bfseries] at (0, 2) {BGD};
+		\end{tikzpicture}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.45\textwidth}
+		\centering
+		\begin{tikzpicture}
+			\draw (0,0) ellipse (3cm and 2cm);
+			\draw (0.4,0) ellipse (2.5cm and 1.7cm);
+			\draw (0.8,0) ellipse (2cm and 1.4cm);
+			\draw (1.22,0) ellipse (1.5cm and 1.1cm);
+			\draw (1.64,0) ellipse (1cm and 0.8cm);
+			
+			\node at (2.236,0) {$+$};
+			
+			\draw[red, -latex, line width=1.5pt] (-3, 0) -- (-2.1, 0.5);
+			\draw[red, -latex, line width=1.5pt] (-2.1, 0.5) -- (-0.9, -0.4);
+			\draw[red, -latex, line width=1.5pt] (-0.9, -0.4) -- (-0.2, 0.2);
+			\draw[red, -latex, line width=1.5pt] (-0.2, 0.2) -- (0.9, -0.15);
+			\draw[red, -latex, line width=1.5pt] (0.9, -0.15) -- (2, 0);
+			
+			\node[above, font=\bfseries] at (0, 2) {MBGD};
+		\end{tikzpicture}
+	\end{subfigure}
+	\begin{subfigure}[b]{0.5\textwidth}
+		\centering
+		\begin{tikzpicture}
+			\draw (0,0) ellipse (3cm and 2cm);
+			\draw (0.4,0) ellipse (2.5cm and 1.7cm);
+			\draw (0.8,0) ellipse (2cm and 1.4cm);
+			\draw (1.22,0) ellipse (1.5cm and 1.1cm);
+			\draw (1.64,0) ellipse (1cm and 0.8cm);
+			
+			\node at (2.236,0) {$+$};
+			
+			\draw[red, -latex, line width=1.5pt] (-3, 0) -- (-2.4, 0.8);
+			\draw[red, -latex, line width=1.5pt] (-2.4, 0.8) -- (-2.1, -0.7);
+			\draw[red, -latex, line width=1.5pt] (-2.1, -0.7) -- (-1.8, 0.5);
+			\draw[red, -latex, line width=1.5pt] (-1.8, 0.5) -- (-1.4, -0.7);
+			\draw[red, -latex, line width=1.5pt] (-1.4, -0.7) -- (-0.9, 0.4);	
+			\draw[red, -latex, line width=1.5pt] (-0.9, 0.4) -- (-0.5, -0.5);
+			\draw[red, -latex, line width=1.5pt] (-0.5, -0.5) -- (-0.2, 0.4);
+			\draw[red, -latex, line width=1.5pt] (-0.2, 0.4) -- (0, -0.4);
+			\draw[red, -latex, line width=1.5pt] (0, -0.4) -- (0.3, 0.6);
+			\draw[red, -latex, line width=1.5pt] (0.3, 0.6) -- (0.5, -0.8);
+			\draw[red, -latex, line width=1.5pt] (0.5, -0.8) -- (0.9, 0.1);
+			\draw[red, -latex, line width=1.5pt] (0.9, 0.1) -- (1.2, -0.9);
+			\draw[red, -latex, line width=1.5pt] (1.2, -0.9) -- (1.5, 0.3);
+			\draw[red, -latex, line width=1.5pt] (1.5, 0.3) -- (2, 0);
+			
+			\node[above, font=\bfseries] at (0, 2) {SGD};
+		\end{tikzpicture}
+	\end{subfigure}
+	\vspace{5mm}
+\end{figure}
+
+To minimize \(J(w)=\mathbb{E}\left[f(w,X)\right]\) given a set of random samples \(\left\{x_i\right\}^n_{i=1}\) of \(X\).
+\begin{align*}
+	w_{k+1} &= w_k - \alpha_k \frac{1}{n} \sum_{i=1}^{n} \nabla_w f(w_k, x_i), &\text{(BGD)} \\
+	w_{k+1} &= w_k - \alpha_k \frac{1}{m} \sum_{j \in \mathcal{I}_k} \nabla_w f(w_k, x_j), &\text{(MBGD)} \\
+	w_{k+1} &= w_k - \alpha_k \nabla_w f(w_k, x_k). &\text{(SGD)}
+\end{align*}
+\vspace{2mm}
+\begin{itemize}
+	\item In the \textbf{BGD} algorithm, all the samples are used in every iteration. When \( n \) is large, \( (1/n)\sum_{i=1}^{n} \nabla_w f(w_k, x_i) \) is close to the true gradient \( \mathbb{E}[\nabla_w f(w_k, X)] \).
+	\item In the \textbf{MBGD} algorithm, \( \mathcal{I}_k \) is a subset of \( \{1, \ldots, n\} \) with the size as \( |\mathcal{I}_k| = m \). The set \( \mathcal{I}_k \) is obtained by \( m \) times i.i.d. samplings.
+	\item In the \textbf{SGD} algorithm, \( x_k \) is randomly sampled from \( \{x_i\}_{i=1}^{n} \) at time \( k \).
+\end{itemize}
