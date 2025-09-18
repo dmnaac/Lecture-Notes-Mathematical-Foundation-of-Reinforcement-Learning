@@ -1,0 +1,35 @@
+\allowdisplaybreaks
+\chapter{Temporal-Difference Methods}
+
+\section*{TD Learning of State Values}
+\subsection*{Algorithm Description}
+\begin{align*}
+	v_{t+1}(s_t) &= v_t(s_t) - \alpha_t(s_t)\bigl[v_t(s_t) - \left[r_{t+1} + \gamma v_t(s_{t+1})\right]\bigr], \tag{1}\\
+	v_{t+1}(s) &= v_t(s), \quad \forall s \neq s_t, \tag{2}\label{2}
+\end{align*}
+where
+\begin{itemize}
+	\item \(t=0,1,2,\dots\)
+	\item \(v_t(s_t)\) is the estimate of \(v_\pi(s_t)\)
+	\item \(\alpha_t(s_t)\) is the learning rate for \(s_t\) at time \(t\)
+	\item[{\faAngleRight}] The update in (\ref{2}) will be omitted when the context is clear.
+\end{itemize}
+\subsection*{Algorithm Properties}
+\begin{equation*}
+\underbrace{v_{t+1}(s_t)}_{\text{new estimate}} = \underbrace{v_t(s_t)}_{\text{current estimate}} - \alpha_t(s_t) \Bigl[
+\overbrace{
+	v_t(s_t) - \underbrace{\left[r_{t+1} + \gamma v_t(s_{t+1})\right]}_{\text{TD target } \bar{v}_t}
+}^{\text{TD error } \delta_t}
+\Bigr]
+\end{equation*}
+\begin{itemize}
+	\item[\faAngleRight] TD target: the algorithm drives \(v(s_t)\) towards \(\bar{v}_t\). 
+	\item[\faAngleRight] TD error: it is a difference between two consequent time steps and reflects deficiency between \(v_t\) and \(v_\pi\).
+	\begin{equation*}
+		\mathbb{E}[\delta_{\pi,t} \vert S_t = s_t] = v_{\pi}(s_t) - \mathbb{E}[R_{t+1} + \gamma v_{\pi}(S_{t+1}) \vert S_t = s_t] = 0.
+	\end{equation*}
+	\begin{itemize}
+		\item[\faAngleDoubleRight] If \(v_t=v_\pi\), then \(\delta_t\) should be zero (in the expectation sense).
+		\item[\faAngleDoubleRight] Hence, if \(\delta_t\) is not zero, then \(v_t\) is not equal to \(v_\pi\).
+	\end{itemize}
+\end{itemize}
