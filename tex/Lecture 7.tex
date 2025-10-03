@@ -34,6 +34,60 @@ where
 	\end{itemize}
 \end{itemize}
 
+\subsection*{The Idea of the Algorithm}
+\subsubsection*{Bellman Expectation Equation}
+\begin{align*}
+	\mathbb{E}\left[ G_{t+1} \mid S_t = s \right] &= \sum_{s' \in \mathcal{S}} \mathbb{E}\left[ G_{t+1} \mid S_t = s, S_{t+1} = s' \right] p(s' \mid s) \\
+	&= \sum_{s' \in \mathcal{S}} \mathbb{E}\left[ G_{t+1} \mid S_{t+1} = s' \right] p(s' \mid s) \quad (\text{due to the Markov property}) \\
+	&= \sum_{s' \in \mathcal{S}} v_{\pi}(s') p(s' \mid s) \\
+	&\Downarrow \\
+	\mathbb{E}[G|S=s] &= \mathbb{E}[v_\pi(S')|S=s] \\
+	&\Downarrow \\
+	v_\pi(s) &= \mathbb{E}[R+\gamma G|S=s] = \underbrace{\mathbb{E}[R+\gamma v_\pi(S')|S=s]}_{\text{Bellman Expectation Equation}}, \hspace*{2mm} s\in \mathcal{S}.
+\end{align*}
+\subsubsection*{Solving Bellman Expectation Equation using RM Algorithm}
+Define \( g(v(s)) \) as
+\begin{equation*}
+	g(v(s)) = v(s) - \mathbb{E}\left[ R + \gamma v_{\pi}(S') | s \right]
+\end{equation*}
+Given the samples \(r\) and \(s'\) of \(R\) and \(S'\), the noisy observation is
+\begin{align*}
+	\tilde{g}(v(s)) &= v(s) - \left[ r + \gamma v_{\pi}(s') \right] \\
+	&= \underbrace{\left( v(s) - \mathbb{E}\left[ R + \gamma v_{\pi}(S') \mid s \right] \right)}_{g(v(s))} + \underbrace{\left( \mathbb{E}\left[ R + \gamma v_{\pi}(S') \mid s \right] - \left[ r + \gamma v_{\pi}(s') \right] \right)}_{\eta}.
+\end{align*}
+The RM algorithm for solving \(g(v(s))=0\) is
+\begin{align*}
+	v_{k+1}(s) &= v_k(s) - \alpha_k \tilde{g}(v_k(s)) \\
+	&= v_k(s) - \alpha_k \left( v_k(s) - \left[ r_k + \gamma v_{\pi}(s_k') \right] \right), \quad k = 1, 2, 3, \ldots
+\end{align*}
+where
+\begin{itemize}
+	\item \(v_k(s)\) is the estimate of \(v_\pi(s)\) at the \(k\)th step
+	\item \(r_k, s'_k\) are the samples of \(R, S'\) obtained at the \(k\)th step.
+\end{itemize}
+\vspace{5mm}
+\faAngleRight\ The RM algorithm above has two assumptions:
+\begin{itemize}
+	\item[\faAngleDoubleRight] We must have the experience set \(\left\{(s,r,s')\right\}\) for \(k=1,2,3,\dots\)
+	\item[\faAngleDoubleRight] We assume that \(v_\pi(s')\) is already known for any \(s'\).
+\end{itemize}
+\faAngleRight\ To remove the two assumptions above, we can modify them:
+\begin{itemize}
+	\item[\faAngleDoubleRight] $\{(s, r, s')\}$ is changed to $\{(s_t, r_{t+1}, s_{t+1})\}$ so that the algorithm can utilize the sequential samples in an episode.
+	\item[\faAngleDoubleRight] $v_{\pi}(s')$ is replaced by an estimate of it because we don't know it in advance.
+\end{itemize}
+\subsection*{Algorithm Convergence}
+\begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Convergence of TD Learning)}}]
+	By the TD algorithm
+	\[ v_{t+1}(s_t) = v_t(s_t) - \alpha_t(s_t)\bigl[v_t(s_t) - \left[r_{t+1} + \gamma v_t(s_{t+1})\right]\bigr] , \]
+	$v_t(s)$ converges with probability 1 to $v_{\pi}(s)$ for all $s \in \mathcal{S}$ as $t \to \infty$ if $\sum_t \alpha_t(s) = \infty$ and $\sum_t \alpha_t^2(s) < \infty$ for all $s \in \mathcal{S}$.
+\end{tcolorbox}
+Remarks:
+\begin{itemize}
+	\item[\faAngleRight] This theorem says the TD algorithm can find the state value for a given policy \(\pi\).
+	\item[\faAngleRight] The learning rate \(\alpha\) is often selected as a small positive constant.
+\end{itemize}
+
 \section*{Sarsa and Q-learning}
 All algorithms introduced in this section can be represented using a unified mathematical expression:
 \begin{equation*}
