@@ -1,0 +1,170 @@
+\allowdisplaybreaks
+\chapter{Value Function Methods}
+
+\section*{Value Representation: From Table to Function}
+\begin{itemize}
+	\item[\faAngleRight] Idea: Approximate the state and action values using parameterized functions
+	\begin{equation*}
+		\hat{v}(s, w) \approx v_{\pi}(s)
+	\end{equation*}
+	where \(w\in\mathbb{R}^m\) is called the parameter vector.
+	\item[\faAngleRight] Key Difference: How to access and assign the value of \(v(s)\).
+	\item[\faAngleRight] Advantage:
+		\begin{itemize}
+			\item[\faAngleDoubleRight] Storage: The dimension of \(w\) can be much smaller than \(|\mathcal{S}|\).
+			\item[\faAngleDoubleRight] Generalization: The parameter \(w\) is updated when a state \(s\) is visited, which can also update the values of other unvisited states.
+		\end{itemize}
+\end{itemize}
+
+\section*{TD Learning of State Values based on Function Approximation}
+\subsection*{Problem description}
+Denote \(v_\pi(s)\) and \(\hat{v}(s,w)\) as the true state value and an approximation. The goal is to find an optimal parameter \(w\) such that \(\hat{v}(s,w)\) approximates \(v_\pi(s)\) for every \(s\).
+\subsection*{Objective function}
+\begin{equation*}
+	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right]
+\end{equation*}
+\begin{itemize}
+	\item[\faAngleRight] \(S \sim \text{Uniform}\) \\[2mm]
+	That is to treat all the states to be equally important by setting the probability of each state to \(\frac{1}{|\mathcal{S}|}\).
+\end{itemize}
+\begin{equation*}
+	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \frac{1}{|\mathcal{S}|} \sum_{s \in \mathcal{S}} (v_{\pi}(s) - \hat{v}(s, w))^2
+\end{equation*}
+\begin{itemize}
+	\item[\faAngleRight] \(S \sim \text{Stationary}\ \) \\[2mm]
+	The stationary distribution describes the \textit{long-term} behavior of a Markov decision process. Denote the stationary distribution of the Markov process under policy \(\pi\) as \(\{d_\pi\}_{s\in\mathcal{S}}\).
+\end{itemize}
+\begin{equation*}
+	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \sum_{s \in \mathcal{S}} d_{\pi}(s) (v_{\pi}(s) - \hat{v}(s, w))^2.
+\end{equation*}
+\subsection*{Optimization algorithms}
+Use the gradient-descent algorithm to minimize the objective function \(J(w)\).
+\begin{align*}
+	w_{k+1} &= w_k - \alpha_k \nabla_w J(w_k) \\[5mm]
+	\nabla_w J(w) &= \nabla_w \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] \\
+	&= \mathbb{E}\left[\nabla_w (v_{\pi}(S) - \hat{v}(S, w))^2\right] \\
+	&= 2\mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))(-\nabla_w \hat{v}(S, w))\right] \\
+	&= -2\mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))\nabla_w \hat{v}(S, w)\right] \\
+	& \Downarrow \\
+	w_{k+1} &= w_k + 2\alpha_k\mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))\nabla_w \hat{v}(S, w)\right]
+\end{align*}
+Use the stochastic gradient to replace the true gradient.
+\begin{equation*}
+	w_{t+1} = w_t + \alpha_t (v_{\pi}(s_t) - \hat{v}(s_t, w_t)) \nabla_w \hat{v}(s_t, w_t)
+\end{equation*}
+\begin{itemize}
+	\item[\faAngleRight] This algorithm is not implementable as it involves the unknown true state value \(v_\pi\).
+	\item[\faAngleRight] We can replace \(v_\pi\) with an approximation to make this algorithm implementable.
+\end{itemize}
+Replace \(v_p(s_t)\) with an approximation.
+\begin{itemize}
+	\item[\faAngleRight] Monte Carlo method
+	\begin{equation*}
+		w_{t+1} = w_t + \alpha_t (g_t - \hat{v}(s_t, w_t)) \nabla_w \hat{v}(s_t, w_t)
+	\end{equation*}
+	where \(g_t\) is the discounted return starting from \(s_t\) in an episode.
+	\item[\faAngleRight] TD learning with function approximation
+	\begin{equation*}
+		w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \hat{v}(s_{t+1}, w_t) - \hat{v}(s_t, w_t) \right] \nabla_w \hat{v}(s_t, w_t)
+	\end{equation*}
+\end{itemize}
+\subsection*{Selection of function approximators}
+How to select the function \(\hat{v}(s,w)\)?
+\begin{itemize}
+	\item[\faAngleRight] Linear function \(\hat{v}(s,w)=\phi^T(s)w\) \\[3mm]
+	\(\phi(s)\in\mathbb{R}^m\) is called the feature vector of \(s\). And thus,
+	\begin{gather*}
+		\nabla_w\hat{v}(s,w) = \phi(s) \\
+		\Downarrow \\
+		w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \phi^T(s_{t+1}) w_t - \phi^T(s_t) w_t \right] \phi(s_t)
+	\end{gather*}
+	This is the algorithm of TD learning with linear function approximation, which is called TD-Linear for short. In addition, the tabular representation is a special case of linear function approximation.
+	\item[\faAngleRight] Neural network (as a nonlinear function approximator) \\[3mm]
+	The input of the NN is the state, the output is \(\hat{v}(s,w)\), and the network parameter is \(w\).
+\end{itemize}
+\subsection*{Theoretical analysis}
+The algorithm
+\begin{equation*}
+	w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \hat{v}(s_{t+1}, w_t) - \hat{v}(s_t, w_t) \right] \nabla_w \hat{v}(s_t, w_t)
+\end{equation*}
+does not minimize the objective function defined earlier
+\begin{equation*}
+	J(w) = \mathbb{E}\left[ \left(v_\pi(S)-\hat{v}(S,w)\right)^2 \right].
+\end{equation*}
+Three objective functions:
+\begin{itemize}
+	\item[\faAngleRight] True value error
+	\begin{equation*}
+		J_E(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \|\hat{v}(w) - v_{\pi}\|_D^2
+	\end{equation*}
+	\item[\faAngleRight] Bellman error
+	\begin{equation*}
+		J_{BE}(w) = \|\hat{v}(w) - (r_{\pi} + \gamma P_{\pi} \hat{v}(w))\|_D^2 \doteq \|\hat{v}(w) - T_{\pi}(\hat{v}(w))\|_D^2
+	\end{equation*}
+	where \(T_\pi(x) \doteq r_\pi + \gamma P_\pi x\).
+	\item[\faAngleRight] Projected Bellman error
+	\begin{equation*}
+		J_{PBE}(w) = \|\hat{v}(w) - M T_{\pi}(\hat{v}(w))\|_D^2
+	\end{equation*}
+	where \(M\) is a projection matrix.
+\end{itemize}
+The TD-Linear algorithm minimizes the projected Bellman error.
+
+\section*{TD Learning of Action Values based on Function Approximation}
+\subsection*{Sarsa with function approximation}
+\begin{equation*}
+	w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \hat{q}(s_{t+1}, a_{t+1}, w_t) - \hat{q}(s_t, a_t, w_t) \right] \nabla_w \hat{q}(s_t, a_t, w_t)
+\end{equation*}
+\subsection*{Q-learning with function approximation}
+\begin{equation*}
+	w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \max_{a \in \mathcal{A}(s_{t+1})} \hat{q}(s_{t+1}, a, w_t) - \hat{q}(s_t, a_t, w_t) \right] \nabla_w \hat{q}(s_t, a_t, w_t)
+\end{equation*}
+
+\section*{Deep Q-learning}
+\subsection*{Objective function}
+\begin{equation*}
+	J(w) = \mathbb{E}\left[\left(R + \gamma \max_{a \in \mathcal{A}(S')} \hat{q}(S', a, w) - \hat{q}(S, A, w)\right)^2\right]
+\end{equation*}
+where \(S, A, R, S'\) are random variables.
+
+This is actually the Bellman optimality error as
+\begin{equation*}
+	q(s, a) = \mathbb{E}\left[ R_{t+1} + \gamma \max_{a \in \mathcal{A}(S_{t+1})} q(S_{t+1}, a) \bigg| S_t = s, A_t = a \right], \quad \forall s, a
+\end{equation*}
+\subsection*{Optimization algorithm}
+Use the gradient-descent algorithm to minimize the objective function.
+
+Two networks are introduced to calculate the gradient:
+\begin{enumerate}
+	\item[1)] Main network representing \(\hat{q}(s, a, w)\)
+	\item[2)] Target network representing \(\hat{q}(s, a, w_T)\)
+\end{enumerate}
+where \(w\) and \(w_T\) are the parameters of main network and target network, respectively.
+
+Then the objective function \(J\) becomes
+\begin{equation*}
+	J = \mathbb{E}\left[\left(R + \gamma \max_{a \in \mathcal{A}(S')} \hat{q}(S', a, w_T) - \hat{q}(S, A, w)\right)^2\right]
+\end{equation*}
+
+When \(w_T\) is fixed, the gradient of \(J\) can be easily obtained as
+\begin{equation*}
+	\nabla_w J = \mathbb{E}\left[\left(R + \gamma \max_{a \in \mathcal{A}(S')} \hat{q}(S', a, w_T) - \hat{q}(S, A, w)\right) \nabla_w \hat{q}(S, A, w)\right]
+\end{equation*}
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 8.3:} Deep Q-learning (off-policy version)}
+	\textbf{Goal:} Learn an optimal target network to approximate the optimal action values from the experience samples generated by a behavior policy $\pi_b$.\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\State Initialization: A main network and a target network with the same initial parameter.
+		\State Store the experience samples generated by $\pi_b$ in a replay buffer $\mathcal{B} = \{(s, a, r, s')\}$
+		\Repeat
+		\State Uniformly draw a mini-batch of samples from $\mathcal{B}$
+		\For{each sample $(s, a, r, s')$ in the mini-batch}
+		\State Calculate the target value as $y_T = r + \gamma \max_{a \in \mathcal{A}(s')} \hat{q}(s', a, w_T)$
+		\EndFor
+		\State Update the main network to minimize $(y_T - \hat{q}(s, a, w))^2$ using the mini-batch $\{(s, a, y_T)\}$
+		\State Set $w_T = w$ every $C$ iterations
+		\Until{termination condition is met}
+	\end{algorithmic}
+\end{algorithm}
