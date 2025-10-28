@@ -1,0 +1,26 @@
+\allowdisplaybreaks
+\chapter{Policy Gradient Methods}
+Policy gradient methods directly optimize the policy \(\pi(a|s,\theta)\) to maximize a performance metric \(J(\theta)\). This contrasts with value-based methods that learn a value function and then derive a policy. Policy gradient methods offer advantages such as better handling of continuous action spaces, stronger generalization, and potentially more efficient sample usage.
+
+
+\subsection*{Policy Representation: From Table to Function}
+Traditional methods represent policies as tables, mapping each state-action pair to a probability. Policy gradient methods represent policies as parameterized functions \(\pi(a|s,\theta)\), where \(\theta\) is a parameter vector.
+
+\subsection*{Key differences}
+\begin{itemize}
+	\item[\faAngleRight] Optimal policy definition
+	\begin{itemize}
+		\item[\faAngleDoubleRight] Tabular: Maximizes every state value.
+		\item[\faAngleDoubleRight] Function: Maximizes a scalar metric \(J(\theta)\).
+	\end{itemize}
+	\item[\faAngleRight] Action probability retrieval
+	\begin{itemize}
+		\item[\faAngleDoubleRight] Tabular: Table lookup
+		\item[\faAngleDoubleRight] Function: Input \(s, a\) into \(\pi(a|s,\theta)\) or input \(s\) and output probabilities for all actions.
+	\end{itemize}
+	\item[\faAngleRight] Policy update
+	\begin{itemize}
+		\item[\faAngleDoubleRight] Tabular: Direct entry changes in the table.
+		\item[\faAngleDoubleRight] Function: Changes to the parameter vector \(\theta\).
+	\end{itemize}
+\end{itemize}
