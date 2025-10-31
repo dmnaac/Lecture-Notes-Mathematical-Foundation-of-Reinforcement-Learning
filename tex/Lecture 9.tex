@@ -7,20 +7,190 @@ Policy gradient methods directly optimize the policy \(\pi(a|s,\theta)\) to maxi
 Traditional methods represent policies as tables, mapping each state-action pair to a probability. Policy gradient methods represent policies as parameterized functions \(\pi(a|s,\theta)\), where \(\theta\) is a parameter vector.
 
 \subsection*{Key differences}
+\begin{table}[H]
+	\begin{tabularx}{\linewidth}{c X X X}
+		\toprule
+		Policy   & Optimal Policy Definition  & Action Probability Retrieval & Policy Update                     \\ \midrule
+		Tabular  & Maximize every state value & Table lookup                 & Direct entry changes in the table \\
+		Function & Maximize a scalar metric \(J(\theta)\)   & Input \(s,a\) into \(\pi(a|s,a)\) or input \(s\) and output probabilities for all actions  & Changes to the parameter vector \(\theta\)  \\ \bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection*{Basic Idea}
+Optimal policies can be obtained by optimizing the metric \(J(\theta)\) using gradient ascent:
+\begin{equation*}
+	\theta_{t+1} = \theta_t + \alpha\nabla_{\theta}J(\theta_t)
+\end{equation*}
+where \(\nabla_{\theta}J\) is the gradient of \(J\) with respect to \(\theta\), \(t\) is the time step, and \(\alpha\) is the learning rate.
+
+\section*{Metrics for Defining Optimal Policies}
+\subsection*{Metric 1: Average state value}
+The metric is defined as:
+\begin{equation*}
+	\bar{v}_\pi = \sum_{s \in S} d(s) v_\pi(s) = \mathbb{E}_{S \sim d} [v_\pi(S)]
+\end{equation*}
+where \(d(s)\) is the weight of state \(s\), representing a probability distribution.
+\subsubsection*{Distribution selection}
 \begin{itemize}
-	\item[\faAngleRight] Optimal policy definition
+	\item[\faAngleRight] \(d\) independent of policy \(\pi\) \((d_0)\) :
 	\begin{itemize}
-		\item[\faAngleDoubleRight] Tabular: Maximizes every state value.
-		\item[\faAngleDoubleRight] Function: Maximizes a scalar metric \(J(\theta)\).
+		\item[\faAngleDoubleRight] \(d_0(s)=\frac{1}{|S|}\) (all states equally important)
+		\item[\faAngleDoubleRight] \(d_0(s_0)=1\), \(d_0(s\neq s_0)=0\) (focus on specific state \(s_0\))
 	\end{itemize}
-	\item[\faAngleRight] Action probability retrieval
+	\item[\faAngleRight] d dependent on policy \(\pi\) \((d_\pi)\) : 
 	\begin{itemize}
-		\item[\faAngleDoubleRight] Tabular: Table lookup
-		\item[\faAngleDoubleRight] Function: Input \(s, a\) into \(\pi(a|s,\theta)\) or input \(s\) and output probabilities for all actions.
-	\end{itemize}
-	\item[\faAngleRight] Policy update
-	\begin{itemize}
-		\item[\faAngleDoubleRight] Tabular: Direct entry changes in the table.
-		\item[\faAngleDoubleRight] Function: Changes to the parameter vector \(\theta\).
+		\item[\faAngleDoubleRight] \(d_\pi\) is the stationary distribution under \(\pi\), satisfying \(d_\pi P_\pi=d_\pi\), where \(P_\pi\) is the state transition probability matrix.
 	\end{itemize}
 \end{itemize}
+\subsubsection*{Equivalent definition}
+\begin{align*}
+	J(\theta) &= \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \right] = \sum_{s \in S} d(s) \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \bigg| S_0 = s \right] \\[2mm]
+	&= \sum_{s \in S} d(s) v_\pi(s) \\[2mm]
+	&= \bar{v}_\pi
+\end{align*}
+
+\subsection*{Metric 2: Average reward}
+The metric is defined as:
+\begin{equation*}
+	\bar{r}_\pi = \sum_{s \in S} d_\pi(s) r_\pi(s) = \mathbb{E}_{s \sim d_\pi} [r_\pi(s)]
+\end{equation*}
+where \(d_\pi\) is the stationary distribution, and
+\begin{equation*}
+	r_\pi(s) = \sum_{a \in A} \pi(a|s, \theta) r(s, a) = \mathbb{E}_{A \sim \pi(s, \theta)} [r(s, A) | s].
+\end{equation*}
+Here, \(r(s, a) = \mathbb{E}[R|s, a] = \sum_{r} r p(r|s, a)\).
+\subsubsection*{Equivalent definition}
+\begin{align*}
+	&\lim_{n \to \infty} \frac{1}{n} \mathbb{E}\left[ R_{t+1} + R_{t+2} + \cdots + R_{t+n} \bigg| S_t = s_0 \right] \\
+	= &\lim_{n \to \infty} \frac{1}{n} \mathbb{E}\left[ \sum_{k=1}^{n} R_{t+k} \bigg| S_t = s_0 \right] \\
+	= & \lim_{n \to \infty} \frac{1}{n} \mathbb{E}\left[ \sum_{k=1}^{n} R_{t+k} \right] \\
+	= & \sum_{s} d_\pi(s) r_\pi(s) \\
+	= & \bar{r}_\pi
+\end{align*}
+
+\subsection*{Summary on the metrics}
+\begin{table}[H]
+	\centering
+	\begin{tabular}{c c c c}
+		\hline
+		Metric & Expression 1 & Expression 2 & Expression 3 \\
+		\hline
+		$\bar{v}_\pi$ & $\sum\limits_{s \in S} d(s) v_\pi(s)$ & $\mathbb{E}_{S \sim d}[v_\pi(S)]$ & $\lim\limits_{n \to \infty} \mathbb{E}\left[ \sum\limits_{t=0}^{n} \gamma^t R_{t+1} \right]$ \\
+		\hline
+		$\bar{r}_\pi$ & $\sum\limits_{s} d_\pi(s) r_\pi(s)$ & $\mathbb{E}_{S \sim d_\pi}[r_\pi(S)]$ & $\lim\limits_{n \to \infty} \frac{1}{n} \mathbb{E}\left[ \sum\limits_{t=0}^{n-1} R_{t+1} \right]$ \\
+		\hline
+	\end{tabular}
+\end{table}
+\begin{itemize}
+	\item[\faAngleRight] The two metrics can be defined in either the discounted case where \(\gamma\in(0,1)\) or the undiscounted case where \(\gamma=1\).
+	\item[\faAngleRight] The two metrics are equivalent in the discounted case:
+	\begin{equation*}
+		\bar{r}_\pi = (1-\gamma)\bar{v}_\pi
+	\end{equation*}
+\end{itemize}
+
+\section*{Gradients of the Metrics}
+\subsection*{Policy gradient theorem}
+\begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Policy Gradient Theorem)}}]
+	The gradient of \(J(\theta)\) is
+	\begin{align*}
+		\nabla_\theta J(\theta) &= \sum_{s \in S} \eta(s) \sum_{a \in A} \nabla_\theta \pi(a|s, \theta) q_\pi(s, a) \\[3mm]
+		&= \mathbb{E}_{S\sim\eta, A\sim\pi(S,\theta)}\left[ \nabla_\theta \ln \pi(A|S, \theta) q_\pi(S, A) \right]
+	\end{align*}
+	where \(\eta\) is a state distribution and \(\nabla_{\theta}\pi\) is the gradient of \(\pi\) with respect to \(\theta\).
+\end{tcolorbox}
+Proof:
+\begin{gather*}
+	\nabla_\theta \ln \pi(a|s, \theta) = \frac{\nabla_\theta \pi(a|s, \theta)}{\pi(a|s, \theta)} \\
+	\Downarrow \\
+	\nabla_\theta \pi(a|s, \theta) = \pi(a|s, \theta) \nabla_\theta \ln \pi(a|s, \theta) \\
+	\Downarrow
+\end{gather*}
+\begin{align*}
+	\nabla_\theta J &= \sum_{s} d(s) \sum_{a} \nabla_\theta \pi(a|s, \theta) q_\pi(s, a) \\
+	&= \sum_{s} d(s) \sum_{a} \pi(a|s, \theta) \nabla_\theta \ln \pi(a|s, \theta) q_\pi(s, a) \\
+	&= \mathbb{E}_{S \sim d} \left[ \sum_{a} \pi(a|S, \theta) \nabla_\theta \ln \pi(a|S, \theta) q_\pi(S, a) \right] \\
+	&= \mathbb{E}_{S \sim d, A \sim \pi} \left[ \nabla_\theta \ln \pi(A|S, \theta) q_\pi(S, A) \right] \\
+	&\doteq \mathbb{E} \left[ \nabla_\theta \ln \pi(A|S, \theta) q_\pi(S, A) \right]
+\end{align*}
+
+\subsection*{Softmax policy}
+To calculate \(\ln\pi(a|s,\theta)\), \(\pi(a|s,\theta)>0\) must be satisfied for all \(s,a,\theta\). A common choice for \(\pi(a|s,\theta)\) is the softmax function:
+\begin{equation*}
+	\pi(a|s, \theta) = \frac{e^{h(s,a,\theta)}}{\sum_{a' \in A} e^{h(s,a',\theta)}}
+\end{equation*}
+where \(h(s,a,\theta)\) is another function.
+
+\section*{Monte Carlo Policy Gradient (REINFORCE)}
+\subsection*{Description}
+\begin{enumerate}
+	\item Maximize \(J(\theta)\) using gradient-ascent
+	\begin{align*}
+		\theta_{t+1} &= \theta_t + \alpha \nabla_\theta J(\theta) \\
+		&= \theta_t + \alpha \mathbb{E}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) q_\pi(S, A) \right]
+	\end{align*}
+	\item Replace the true gradient with a stochastic gradient
+	\begin{equation*}
+		\theta_{t+1} = \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) q_\pi(s_t, a_t)
+	\end{equation*}
+	\item Approximate \(q_\pi(s,a)\)
+	\begin{equation*}
+		\theta_{t+1} = \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) q_t(s_t, a_t)
+	\end{equation*}
+\end{enumerate}
+There are different methods to approximate \(q_\pi(s_t,a_t)\). If \(q_t(s_t,a_t)\) is obtained by Monte Carlo estimation, the algorithm is called \textit{REINFORCE} or \textit{Monte Carlo policy gradient}.
+
+\subsection*{Interpretation}
+\begin{equation*}
+	\nabla_\theta \ln \pi(a_t|s_t, \theta_t) = \frac{\nabla_\theta \pi(a_t|s_t, \theta_t)}{\pi(a_t|s_t, \theta_t)}
+\end{equation*}
+\begin{equation*}
+	\Downarrow
+\end{equation*}
+\begin{align*}
+	\theta_{t+1} &= \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) q_t(s_t, a_t) \\
+	&= \theta_t + \alpha \underbrace{\left( \frac{q_t(s_t, a_t)}{\pi(a_t|s_t, \theta_t)} \right)}_{\beta_t} \nabla_\theta \pi(a_t|s_t, \theta_t).
+\end{align*}
+\begin{equation*}
+	\Downarrow
+\end{equation*}
+\begin{equation*}
+	\theta_{t+1} = \theta_t + \alpha \beta_t \nabla_\theta \pi(a_t|s_t, \theta_t)
+\end{equation*}
+\begin{equation*}
+	\Downarrow
+\end{equation*}
+\begin{align*}
+	\pi(a_t|s_t, \theta_{t+1}) &\approx \pi(a_t|s_t, \theta_t) + \left( \nabla_\theta \pi(a_t|s_t, \theta_t) \right)^T (\theta_{t+1} - \theta_t) \\
+	&= \pi(a_t|s_t, \theta_t) + \alpha \beta_t \left( \nabla_\theta \pi(a_t|s_t, \theta_t) \right)^T \left( \nabla_\theta \pi(a_t|s_t, \theta_t) \right) \\
+	&= \pi(a_t|s_t, \theta_t) + \alpha \beta_t \left\| \nabla_\theta \pi(a_t|s_t, \theta_t) \right\|^2
+\end{align*}
+\begin{itemize}
+	\item[\faAngleRight] \(\beta_t\geq 0\), the probability of choosing \((s_t,a_t)\) is enhanced:
+	\begin{equation*}
+		\pi(a_t|s_t,\theta_{t+1}) > \pi(a_t|s_t,\theta_t)
+	\end{equation*}
+	\item[\faAngleRight] \(\beta_t<0\), the probability of choosing \((s_t,a_t)\) decreases:
+	 \begin{equation*}
+	 	\pi(a_t|s_t,\theta_{t+1}) < \pi(a_t|s_t,\theta_t)
+	 \end{equation*}
+	\item[\faAngleRight] \(\beta_t \propto q_t(s_t,a_t)\), if \(q_t(s_t,a_t)\) is large, then \(\beta_t\) is large. Therefore, the algorithm intends to enhance actions with larger values.
+	\item[\faAngleRight] \(\beta_t \propto \frac{1}{\pi(a_t|s_t,\theta_t)}\), if \(\pi(a_t|s_t,\theta_t)\) is small, then \(\beta_t\) is large. Therefore, the algorithm intends to explore actions that have low probabilities.
+\end{itemize}
+\vspace{5mm}
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 9.1:} Policy Gradient by Monte Carlo (REINFORCE)}
+	\textbf{Initialization:} \(\pi(a|s,\theta)\), \(\gamma\in(0,1)\), and \(\alpha>0\) \\
+	\textbf{Goal:} Learn an optimal policy for maximizing $J(\theta)$.\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\For{the $k$th iteration}
+		\State Select $s_0$ and generate an episode following $\pi(\theta_k)$. Suppose the episode is $\{s_0, a_0, r_1, \dots, s_{T-1}, a_{T-1}, r_T\}$.
+		\For{$t = 0, 1, \dots, T-1$}
+		\State $q_t(s_t, a_t) = \sum_{k=t+1}^{T} \gamma^{k-t-1} r_k$ \Comment{Value update}
+		\State $\theta_{t+1} = \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) q_t(s_t, a_t)$ \Comment{Policy update}
+		\EndFor
+		\State $\theta_k = \theta_T$
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
