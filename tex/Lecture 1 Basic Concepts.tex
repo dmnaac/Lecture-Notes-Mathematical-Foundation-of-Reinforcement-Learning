@@ -4,19 +4,19 @@
 
 \textbf{State}: The status of the agent with respect to the environment.
 
-\textbf{State space}: the set of all states $\mathcal{S}=\left\{s_i\right\}^9_i$.
+\textbf{State space}: The set of all states $\mathcal{S}=\left\{s_i\right\}^9_i$.
 
-\textbf{Action}: for each state, there are five possible actions, $a_1, \dots, a_5$.
+\textbf{Action}: For each state, there are five possible actions, $a_1, \dots, a_5$.
 
-\textbf{Action space of a state}: the set of all possible actions of a state, $\mathcal{A}(s_i)=\left\{a_i\right\}^5_{i=1}$.
+\textbf{Action space of a state}: The set of all possible actions of a state, $\mathcal{A}(s_i)=\left\{a_i\right\}^5_{i=1}$.
 
-\textbf{State transition}: when taking an action, the agent may move from one state to another. State transition probability is used to describe state transition, which could be deterministic or stochastic.
+\textbf{State transition}: When taking an action, the agent may move from one state to another. State transition probability is used to describe state transition, which could be deterministic or stochastic.
 
-\textbf{Policy}: tells the agent what actions to take at a state.
+\textbf{Policy}: Tells the agent what actions to take at a state.
 
-\textbf{Reward}: a real number we get after taking an action. In general, a positive reward represents encouragement to take such actions, and a negative reward represents punishment to take such actions.
+\textbf{Reward}: A real number we get after taking an action. In general, a positive reward represents encouragement to take such actions, and a negative reward represents punishment to take such actions.
 
-\textbf{Trajectory}: a trajectory is a state-action-reward chain:
+\textbf{Trajectory}: A trajectory is a state-action-reward chain:
 
 \begin{center}
 	\begin{tikzcd}
@@ -24,7 +24,7 @@
 	\end{tikzcd}
 \end{center}
 
-\textbf{Return}: the return of a trajectory is the sum of all the rewards collected along the trajectory.
+\textbf{Return}: The return of a trajectory is the sum of all the rewards collected along the trajectory.
 
 \textbf{Discount rate} $\gamma\in\left[0, 1\right)$
 
@@ -33,8 +33,8 @@
 1) The sum becomes finite; 2) Balance the far and near future rewards.
 
 \begin{itemize}
-	\item If $\gamma$ is close to 0, the value of the discounted return is dominated by the rewards obtained in the near future.
-	\item If $\gamma$ is close to 1, the value of the discounted return is dominated by the rewards obtained in the far future.
+	\item[\faAngleRight] If $\gamma$ is close to 0, the value of the discounted return is dominated by the rewards obtained in the near future.
+	\item[\faAngleRight] If $\gamma$ is close to 1, the value of the discounted return is dominated by the rewards obtained in the far future.
 \end{itemize}
 
 \textbf{Episode}: A trajectory with some terminal states is called an episode (or a trial). An episode is usually assumed to be a finite trajectory.
@@ -43,19 +43,19 @@
 
 Key elements of MDP:
 \begin{itemize}
-	\item Sets:
+	\item[\faAngleRight] Sets:
 	\begin{itemize}
-		\item[$\bullet$] State: the set of states $\mathcal{S}$
-		\item[$\bullet$] Action: the set of actions $\mathcal{A}(s)$ is associated for state $s \in \mathcal{S}$.
-		\item[$\bullet$] Reward: the set of rewards $\mathcal{R}(s,a)$.
+		\item[] State: The set of states $\mathcal{S}$
+		\item[] Action: The set of actions $\mathcal{A}(s)$ is associated for state $s \in \mathcal{S}$.
+		\item[] Reward: The set of rewards $\mathcal{R}(s,a)$.
 	\end{itemize}
-	\item Probability distribution:
+	\item[\faAngleRight] Probability distribution:
 	\begin{itemize}
-		\item[$\bullet$] State transition probability: at state $s$, taking action $a$, the probability to transit to state $s'$ is $p(s'|s,a)$
-		\item[$\bullet$] Reward probability: at state $s$, taking action $a$, the probability to get reward $r$ is $p(r|s,a)$
+		\item[] State transition probability: At state $s$, taking action $a$, the probability to transit to state $s'$ is $p(s'|s,a)$
+		\item[] Reward probability: At state $s$, taking action $a$, the probability to get reward $r$ is $p(r|s,a)$
 	\end{itemize}
-	\item Policy: at state $s$, the probability to choose action $a$ is $\pi(a|s)$
-	\item Markov property: memoryless property
+	\item[\faAngleRight] Policy: At state $s$, the probability to choose action $a$ is $\pi(a|s)$
+	\item[\faAngleRight] Markov property: Memoryless property
 	\[
 	p(s_{t+1}|a_t, s_t, \ldots, a_0, s_0) = p(s_{t+1}|a_t, s_t),
 	\]

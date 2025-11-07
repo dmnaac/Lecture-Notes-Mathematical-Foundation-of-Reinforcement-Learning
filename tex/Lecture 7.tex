@@ -9,11 +9,11 @@
 \end{align*}
 where
 \begin{itemize}
-	\item \(t=0,1,2,\dots\)
-	\item \(v_t(s_t)\) is the estimate of \(v_\pi(s_t)\)
-	\item \(\alpha_t(s_t)\) is the learning rate for \(s_t\) at time \(t\)
-	\item[{\faAngleRight}] The update in (\ref{2}) will be omitted when the context is clear.
+	\item[] \(t=0,1,2,\dots\),
+	\item[] \(v_t(s_t)\) is the estimate of \(v_\pi(s_t)\),
+	\item[] \(\alpha_t(s_t)\) is the learning rate for \(s_t\) at time \(t\).
 \end{itemize}
+The update in (\ref{2}) will be omitted when the context is clear.
 \subsection*{Algorithm Properties}
 \begin{equation*}
 \underbrace{v_{t+1}(s_t)}_{\text{new estimate}} = \underbrace{v_t(s_t)}_{\text{current estimate}} - \alpha_t(s_t) \Bigl[
@@ -62,8 +62,8 @@ The RM algorithm for solving \(g(v(s))=0\) is
 \end{align*}
 where
 \begin{itemize}
-	\item \(v_k(s)\) is the estimate of \(v_\pi(s)\) at the \(k\)th step
-	\item \(r_k, s'_k\) are the samples of \(R, S'\) obtained at the \(k\)th step.
+	\item[] \(v_k(s)\) is the estimate of \(v_\pi(s)\) at the \(k\)th step,
+	\item[] \(r_k, s'_k\) are the samples of \(R, S'\) obtained at the \(k\)th step.
 \end{itemize}
 \vspace{5mm}
 \faAngleRight\ The RM algorithm above has two assumptions:

@@ -86,9 +86,9 @@ for any $x_1, x_2\in\mathbb{R}^d$. \\
  For any equation with the form $x=f(x)$ where $x$ and $f(x)$ are real vectors, if $f$ is a contraction mapping, then the following properties hold.
 
 \begin{itemize}
-	\item Existence: There exists a fixed point $x^*$ satisfying $f(x^*)=x^*$.
-	\item Uniqueness: The fixed point $x^*$ is unique.
-	\item Algorithm: Consider the iterative process:
+	\item[\faAngleRight] Existence: There exists a fixed point $x^*$ satisfying $f(x^*)=x^*$.
+	\item[\faAngleRight] Uniqueness: The fixed point $x^*$ is unique.
+	\item[\faAngleRight] Algorithm: Consider the iterative process:
 	\begin{equation*}
 		x_{k+1}=f(x_k)\quad(k=0, 1, 2, \cdots)
 	\end{equation*}
@@ -156,27 +156,24 @@ While the matrix-vector form of the optimal policy is \( \pi^* = \arg\max_{\pi} 
 \pi^*(s) = \arg\max_{\pi \in \Pi} \sum_{a \in \mathcal{A}} \pi(a|s) \underbrace{\left( \sum_{r \in \mathcal{R}} p(r|s,a) r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s,a) v^*(s') \right)}_{q^*(s,a)}, \quad s \in \mathcal{S}.
 \]
 
-It is clear that \( \sum_{a \in \mathcal{A}} \pi(a|s) q^*(s,a) \) is maximized if \( \pi(s) \) selects the action with the greatest \( q^*(s,a) \). \\
+It is clear that \( \sum_{a \in \mathcal{A}} \pi(a|s) q^*(s,a) \) is maximized if \( \pi(s) \) selects the action with the greatest \( q^*(s,a) \).
 
-$\diamond$ \quad Uniqueness of optimal policies: Although the value of $v^*$ is unique, the optimal policy that corresponds to $v^*$ may not be unique.
-
-$\diamond$ \quad Stochasticity of optimal policies: An optimal policy can be either stochastic or deterministic. However, it is certain that there always exists a deterministic optimal policy according to Theorem (Greedy optimal policy). \\
+\begin{itemize}
+	\item[\faAngleRight] Uniqueness of optimal policies: Although the value of $v^*$ is unique, the optimal policy that corresponds to $v^*$ may not be unique.
+	\item [\faAngleRight] Stochasticity of optimal policies: An optimal policy can be either stochastic or deterministic. However, it is certain that there always exists a deterministic optimal policy according to Theorem (Greedy optimal policy).
+\end{itemize}
 
 \textbf{Factors that influence optimal policies}
 \begin{equation*}
 	v(s) = \max_{\pi(s) \in \Pi(s)} \sum_{a \in \mathcal{A}} \pi(a|s) \left( \sum_{r \in \mathcal{R}} p(r|s, a) r + \gamma \sum_{s' \in \mathcal{S}} p(s'|s, a) v(s') \right), \quad s \in \mathcal{S}
 \end{equation*}
-
-\begin{itemize}
-	\item[-] the immediate reward $r$
-	\item[-] the discount rate $\gamma$
-	\item[-] the system model $p(s'|s,a)$, $p(r|s,a)$
-\end{itemize}
+where \(r\) is the immediate reward, \(\gamma\) is the discount rate, and \(p(s'|s,a), p(r|s,a)\) are system models.
 \vspace{3mm}
+
 \textbf{Impact of the discount rate}: \par
 \begin{itemize}
-	\item[-] The optimal policy is \textit{far-sighted} due to the relatively large value of $\gamma$.
-	\item[-] The optimal policy becomes \textit{short-sighted} due to the relatively small value of $\gamma$. 
+	\item[\faAngleRight] The optimal policy is \textit{far-sighted} due to the relatively large value of $\gamma$.
+	\item[\faAngleRight] The optimal policy becomes \textit{short-sighted} due to the relatively small value of $\gamma$. 
 \end{itemize} 
 \vspace{3mm}
 \textbf{Impact of the reward values}: \par
