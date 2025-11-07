@@ -1,0 +1,212 @@
+\allowdisplaybreaks
+\chapter{Actor-Critic Methods}
+\textbf{Actor}: refers to \emph{policy update}, because the policies will be applied to take actions.
+
+\textbf{Critic}: refers to \emph{policy evaluation} or \textit{value estimation}, because it criticizes the policy by evaluating it.
+
+\section*{The Simplest Actor-Critic Algorithm (QAC)}
+The simplest actor-critic algorithm extends the policy gradient algorithm by using temporal-difference learning to estimate \(q_t(s_t,a_t)\). While the algorithm using Monte Carlo learning to estimate \(q_t(s_t,a_t)\) is called \emph{REINFORCE} or \emph{Monte Carlo policy gradient}.
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 10.1:} The Simplest Actor-Critic Algorithm (QAC)}
+	\textbf{Initialization:} \(\pi(a|s,\theta_0)\) where \(\theta_0\) is the initial parameter, \(q(s,a,w_0)\) where \(w_0\) is the initial parameter, \(\alpha_w, \alpha_\theta >0\).\\
+	\textbf{Goal:} Learn an optimal policy to maximize \(J(\theta)\).\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\For{time step \(t\) in each episode}\vspace{2mm}
+			\State Genera \(a_t\) following \(\pi(a|s_t,\theta_t)\); Observe \(r_{t+1}, s_{t+1}\); Generate \(a_{t+1}\) following \(\pi(a|s_{t+1},\theta_t)\);\vspace{2mm}
+			\State \(\theta_{t+1} = \theta_t+\alpha_\theta\nabla_\theta\ln\pi(a_t|s_t,\theta_t)q(s_t,a_t,w_t)\);\Comment{Actor (policy update)}\vspace{2mm}
+			\State \(w_{t+1}=w_t+\alpha_w\left[r_{t+1}+\gamma q(s_{t+1},a_{t+1},w_t)-q(s_t,a_t,w_t)\right]\nabla_w q(s_t,a_t,w_t)\);\Comment{Critic (value update)}\vspace{2mm}
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+\begin{itemize}
+	\item[\faAngleRight] The actor in step 3 corresponds to "SARSA+value function approximation".
+	\item[\faAngleRight] The critic in step 4 corresponds to the policy update algorithm.
+	\item[\faAngleRight] The algorithm is \emph{on-policy}.
+\end{itemize}
+
+\section*{Advantage Actor-Critic (A2C)}
+A2C introduces a baseline to reduce variance.
+\subsection*{Baseline invariance}
+The policy gradient is invariant to a baseline \(b(S)\), which is a scalar function of \(S\).
+\begin{align*}
+	\nabla_\theta J(\theta) &= \mathbb{E}_{S\sim\eta, A\sim\pi}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) q_\pi(S, A) \right] \\
+	&= \mathbb{E}_{S\sim\eta, A\sim\pi}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) \left( q_\pi(S, A) - b(S) \right) \right]
+\end{align*}
+This holds because:
+\begin{equation*}
+	\mathbb{E}_{S\sim\eta, A\sim\pi}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) b(S) \right] = 0
+\end{equation*}
+Proof:
+\begin{align*}
+	\mathbb{E}_{S\sim\eta, A\sim\pi}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) b(S) \right] &= \sum_{s\in\mathcal{S}}\eta(s)\sum_{a\in\mathcal{A}}\pi(a|s,\theta_t)\nabla_\theta\ln\pi(a|s,\theta_t)b(s) \\
+	&= \sum_{s\in\mathcal{S}}\eta(s)\sum_{a\in\mathcal{A}}\nabla_\theta\pi(a|s,\theta_t)b(s) \\
+	&= \sum_{s\in\mathcal{S}}\eta(s)b(s)\sum_{a\in\mathcal{A}}\nabla_\theta\pi(a|s,\theta_t) \\
+	&= \sum_{s\in\mathcal{S}}\eta(s)b(s)\nabla_\theta\sum_{a\in\mathcal{A}}\pi(a|s,\theta_t) \\
+	&= \sum_{s\in\mathcal{S}}\eta(s)b(s)\nabla_\theta 1 = 0
+\end{align*}
+\(\mathbb{E}[X]\) is invariant to \(b(S)\), while \(\text{Var}(X)\) is not invariant to \(b(S)\). Therefore, a good baseline can minimize \(\text{Var}(X)\), where
+\begin{equation*}
+	X(S, A) \doteq \nabla_\theta \ln \pi(A|S, \theta_t) \left[ q_\pi(S, A) - b(S) \right]
+\end{equation*}
+\emph{Since a stochastic sample \(x\) is needed to approximate \(\mathbb{E}[X]\), it would be favorable if the variance Var\((X)\) is small. If Var\((X)\) is close to zero, then any sample \(x\) can accurately approximate \(\mathbb{E}[X]\).}
+
+\subsection*{Optimal baseline}
+The optimal baseline that minimizes the variance is
+\begin{equation*}
+	b^*(s) = \frac{\mathbb{E}_{A\sim\pi}\left[\left\|\nabla_\theta \ln \pi(A|s, \theta_t)\right\|^2 q_\pi(s, A)\right]}{\mathbb{E}_{A\sim\pi}\left[\left\|\nabla_\theta \ln \pi(A|s, \theta_t)\right\|^2\right]}.
+\end{equation*}
+A suboptimal, but useful, baseline is the \emph{state value}
+\begin{equation*}
+	b(s) = \mathbb{E}_{A\sim\pi}\left[q_\pi(s,A)\right] = v_\pi(s),\hspace{3mm} s\in\mathcal{S}
+\end{equation*}
+
+\subsection*{A2C algorithm}
+Using \(b(s)=v(s)\), the gradient ascent becomes
+\begin{align*}
+	\theta_{t+1} &= \theta_t + \alpha \mathbb{E}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) \left( q_\pi(S, A) - v_\pi(S) \right) \right] \\
+	&\doteq \theta_t + \alpha \mathbb{E}\left[ \nabla_\theta \ln \pi(A|S, \theta_t) \delta_\pi(S, A) \right]
+\end{align*}
+where \(\delta_\pi(S,A)=q_\pi(S,A)-v_\pi(S)\) is called the \emph{advantage function}.
+
+\vspace{3mm}
+The \emph{advantage function} reflects the advantage of one action over the others:
+\[ v_\pi(s)=\sum_{a\in\mathcal{A}}\pi(a|s)q_\pi(s,a) \]
+is actually the mean of action values, so \(\delta_\pi(s,a)>0\) means the corresponding action value is larger than the mean.
+
+\vspace{3mm}
+Using stochastic gradient, the gradient ascent becomes
+\begin{align*}
+	\theta_{t+1} &= \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) \delta_t(s_t, a_t) \\
+	&= \theta_t + \alpha \frac{\nabla_\theta \pi(a_t|s_t, \theta_t)}{\pi(a_t|s_t, \theta_t)} \delta_t(s_t, a_t) \\
+	&= \theta_t + \alpha \underbrace{\left( \frac{\delta_t(s_t, a_t)}{\pi(a_t|s_t, \theta_t)} \right)}_{\text{step size}} \nabla_\theta \pi(a_t|s_t, \theta_t)
+\end{align*}
+The step size is proportional to the \emph{relative value} of \(q_t\) with respect to \(v_t\) rather than the \emph{absolute value} of \(q_t\).
+
+\vspace{3mm}
+Using TD error to approximate the advantage function, \(\delta\) becomes
+\begin{equation*}
+	\delta_t = q_t(s_t, a_t) - v_t(s_t) \to r_{t+1} + \gamma v_t(s_{t+1}) - v_t(s_t)
+\end{equation*}
+One merit of using TD error is that only one neural network is needed to represent \(v_\pi(s)\).
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 10.2:} Advantage Actor-Critic (A2C) or TD Actor-Critic}
+	\textbf{Initialization:} \(\pi(a|s,\theta_0)\) where \(\theta_0\) is the initial parameter, \(v(s,w_0)\) where \(w_0\) is the initial parameter, \(\alpha_w, \alpha_\theta>0\).\\
+	\textbf{Goal:} Learn an optimal policy to maximize \(J(
+	\theta)\).\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\For{time step \(t\) in each episode}\vspace{2mm}
+			\State Generate \(a_t\) following \(\pi(a|s_t,\theta_t)\) and observe \(r_{t+1}, s_{t+1}\);\vspace{2mm}
+			\State \(\delta_t = r_{t+1} + \gamma v(s_{t+1}, w_t) - v(s_t, w_t)\);\Comment{Advantage (TD error)}\vspace{2mm}
+			\State \(\theta_{t+1} = \theta_t + \alpha_\theta \delta_t \nabla_\theta \ln \pi(a_t|s_t, \theta_t)\);\Comment{Actor (policy update)}\vspace{2mm}
+			\State \(w_{t+1} = w_t + \alpha_w \delta_t \nabla_w v(s_t, w_t)\);\Comment{Critic (value update)}\vspace{2mm}
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+\section*{Off-Policy Actor-Critic}
+REINFORCE, QAC, and A2C are on-policy. Off-policy methods use samples generated by a behavior policy \(\beta\).
+\subsection*{Importance sampling}
+Importance sampling estimates expectations under one distribution using samples from another. If we want to estimate \(\mathbb{E}_{X\sim p_0}[X]\) but have samples \(\{x_i\}^n_{i=1}\) drawn from \(p_1\), we can use
+\begin{equation*}
+	\mathbb{E}_{X\sim p_0}[X] = \mathbb{E}_{X\sim p_1}[f(X)] \approx \bar{f} = \dfrac{1}{n}\sum_{i=1}^{n}f(x_i) = \dfrac{1}{n}\sum_{i=1}^{n}\dfrac{p_0(x_i)}{p_1(x_i)}x_i
+\end{equation*}
+where \(\frac{p_0(x_i)}{p_1(x_i)}\) is called \emph{importance weight}.
+
+\subsection*{Off-policy policy gradient theorem}
+\begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Off-Policy Policy Gradient Theorem)}}]
+	In the discounted case where \(\gamma \in (0,1)\), the gradient of \(J(\theta)\) is
+	\begin{equation*}
+		\nabla_\theta J(\theta) = \mathbb{E}_{S \sim \rho, A \sim \beta} \left[ \frac{\pi(A|S, \theta)}{\beta(A|S)} \nabla_\theta \ln \pi(A|S, \theta) q_\pi(S, A) \right],
+	\end{equation*}
+	where \(\beta\) is the behavior policy and the state distribution \(\rho\) is
+	\begin{equation*}
+		\rho(s) \doteq \sum_{s' \in \mathcal{S}} d_\beta(s') \Pr_\pi(s|s'), \quad s \in \mathcal{S},
+	\end{equation*}
+	where
+	\begin{equation*}
+		\Pr_\pi(s|s') = \sum_{k=0}^\infty \gamma^k [P_\pi^k]_{s's} = \left[(I - \gamma P_\pi)^{-1}\right]_{s's}
+	\end{equation*}
+	is the discounted total probability of transitioning from \(s'\) to \(s\) under policy \(\pi\).
+\end{tcolorbox}
+
+\subsection*{Off-policy actor-critic algorithm}
+\subsubsection{Algorithm description}
+\begin{enumerate}
+	\item The off-policy gradient is also invariant to a baseline \(b(s)\).
+		\begin{equation*}
+			\nabla_\theta J(\theta) = \mathbb{E}_{S \sim \rho, A \sim \beta} \left[ \frac{\pi(A|S, \theta)}{\beta(A|S)} \nabla_\theta \ln \pi(A|S, \theta) \left( q_\pi(S, A) - b(S) \right) \right]
+		\end{equation*}
+	\item Using \(b(S)=v_\pi(S)\) to reduce the estimation variance.
+		\begin{equation*}
+			\nabla_\theta J(\theta) = \mathbb{E} \left[ \frac{\pi(A|S, \theta)}{\beta(A|S)} \nabla_\theta \ln \pi(A|S, \theta) \left( q_\pi(S, A) - v_\pi(S) \right) \right]
+		\end{equation*}
+	\item Using stochastic gradient.
+		\begin{equation*}
+			\theta_{t+1} = \theta_t + \alpha_\theta \frac{\pi(a_t|s_t, \theta_t)}{\beta(a_t|s_t)} \nabla_\theta \ln \pi(a_t|s_t, \theta_t) \left( q_t(s_t, a_t) - v_t(s_t) \right)
+		\end{equation*}
+	\item Using TD error to approximate advantage function.
+		\begin{align*}
+			\theta_{t+1} &= \theta_t + \alpha_\theta \frac{\pi(a_t|s_t, \theta_t)}{\beta(a_t|s_t)} \nabla_\theta \ln \pi(a_t|s_t, \theta_t) \delta_t(s_t, a_t) \\
+			\delta_t(s_t,a_t) &\doteq r_{t+1}+\gamma v_t(s_{t+1})-v_t(s_t) \approx q_t(s_t,a_t)-v_t(s_t)
+		\end{align*}
+	\item Also, the algorithm can be rewritten as
+		\begin{equation*}
+			\theta_{t+1} = \theta_t + \alpha_\theta \left( \frac{\delta_t(s_t, a_t)}{\beta(a_t|s_t)} \right) \nabla_\theta \pi(a_t|s_t, \theta_t)
+		\end{equation*}
+\end{enumerate}
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 10.3:} Off-Policy Actor-Critic based on Importance Sampling}
+	\textbf{Initialization:} \(\beta(a|s)\), \(\pi(a|s,\theta_0)\) where \(\theta_0\) is the initial parameter, \(v(s,w_0)\) where \(w_0\) is the initial parameter, \(\alpha_w, \alpha_\theta >0\). \\
+	\textbf{Goal:} Learn an optimal policy for maximizing $J(\theta)$.\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\For{time step t in each episode}\vspace{2mm}
+			\State Generate \(a_t\) following \(\beta(s_t)\) and then observe \(r_{t+1}, s_{t+1}\);\vspace{2mm}
+			\State \(\delta_t = r_{t+1} + \gamma v(s_{t+1}, w_t) - v(s_t, w_t)\);\Comment{TD error (advantage function)}\vspace{2mm}
+			\State \(\theta_{t+1} = \theta_t + \alpha_\theta \frac{\pi(a_t|s_t, \theta_t)}{\beta(a_t|s_t)} \delta_t \nabla_\theta \ln \pi(a_t|s_t, \theta_t)\);\Comment{Actor (policy update)}\vspace{2mm}
+			\State \(w_{t+1} = w_t + \alpha_w \frac{\pi(a_t|s_t, \theta_t)}{\beta(a_t|s_t)} \delta_t \nabla_w v(s_t, w_t)\);\Comment{Critic (value update)}\vspace{2mm}
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+\section*{Deterministic Actor-Critic}
+Use deterministic policies \(a=\mu(s,\theta)\).
+\subsection*{Deterministic policy gradient theorem}
+\begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Deterministic Policy Gradient Theorem)}}]
+	In the discounted case where \(\gamma \in (0,1)\), the gradient of \(J(\theta)\) is
+	\begin{align*}
+		\nabla_\theta J(\theta) &= \sum_{s \in \mathcal{S}} \rho_\mu(s) \nabla_\theta \mu(s) \left. (\nabla_a q_\mu(s, a)) \right|_{a=\mu(s)} \\
+		&= \mathbb{E}_{S \sim \rho_\mu} \left[ \nabla_\theta \mu(S) \left. (\nabla_a q_\mu(S, a)) \right|_{a=\mu(S)} \right]
+	\end{align*}
+	where \(\rho_\mu\) is a state distribution.
+\end{tcolorbox}
+\subsection*{Deterministic policy gradient algorithm}
+\subsubsection{Algorithm description}
+\begin{enumerate}
+	\item Based on the policy gradient, the gradient ascent algorithm for maximizing \(J(\theta)\) is
+		\begin{equation*}
+			\theta_{t+1} = \theta_t + \alpha_\theta \mathbb{E}_{S \sim \rho_\mu} \left[ \nabla_\theta \mu(S) \left. (\nabla_a q_\mu(S, a)) \right|_{a=\mu(S)} \right]
+		\end{equation*}
+	\item The corresponding stochastic gradient ascent algorithm is
+		\begin{equation*}
+			\theta_{t+1} = \theta_t + \alpha_\theta \nabla_\theta \mu(s_t) \left. (\nabla_a q_\mu(s_t, a)) \right|_{a=\mu(s_t)}
+		\end{equation*}
+\end{enumerate}
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm 10.4:} Deterministic Policy Gradient or Deterministic Actor-Critic}
+	\textbf{Initialization:} \(\beta(a|s)\), \(\mu(s,\theta_0)\) where \(\theta_0\) is the initial parameter, \(q(s, a, w_0)\) where \(w_0\) is the initial parameter, \(\alpha_w, \alpha_\theta >0\). \\
+	\textbf{Goal:} Learn an optimal policy for maximizing $J(\theta)$.\vspace{3mm}
+	
+	\begin{algorithmic}[1]
+		\For{time step t in each episode}\vspace{2mm}
+		\State Generate \(a_t\) following \(\beta\) and then observe \(r_{t+1}, s_{t+1}\);\vspace{2mm}
+		\State \(\delta_t = r_{t+1} + \gamma q(s_{t+1},\mu(s_{t+1},\theta_t), w_t) - q(s_t,a_t,w_t)\);\Comment{TD error (advantage function)}\vspace{2mm}
+		\State \(\theta_{t+1} = \theta_t + \alpha_\theta \nabla_\theta \mu(s_t, \theta_t) \left. (\nabla_a q(s_t, a, w_{t+1})) \right|_{a=\mu(s_t)}\);\Comment{Actor (policy update)}\vspace{2mm}
+		\State \(w_{t+1} = w_t + \alpha_w \delta_t \nabla_w q(s_t, a_t, w_t)\);\Comment{Critic (value update)}\vspace{2mm}
+		\EndFor
+	\end{algorithmic}
+\end{algorithm}
