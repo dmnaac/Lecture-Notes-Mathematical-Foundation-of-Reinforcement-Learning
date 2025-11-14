@@ -9,13 +9,15 @@
 
 \subsection*{Steps}
 \begin{itemize}
-	\item[\faAngleRight] Policy update. It aims to find a policy that can solve the following optimization problem.
+	\item Policy update. \\[2mm]
+	It aims to find a policy that can solve the following optimization problem.
 \end{itemize}
 \begin{equation*}
 	\pi_{k+1} = \arg\max_{\pi} (r_{\pi} + \gamma P_{\pi} v_k)
 \end{equation*}
 \begin{itemize}
-	\item[\faAngleRight] Value update. It calculates a new value $v_{k+1}$ by
+	\item Value update.\\[2mm]
+	It calculates a new value $v_{k+1}$ by
 \end{itemize}
 \begin{equation*}
 	v_{k+1} = r_{\pi_{k+1}} + \gamma P_{\pi_{k+1}} v_k
@@ -23,7 +25,7 @@
 
 \subsection*{Elementwise Form and Implementation}
 \begin{itemize}
-	\item[\faAngleRight] Policy update
+	\item Policy update
 \end{itemize}
 \begin{gather*}
 	\pi_{k+1}(s) = \arg\max_{\pi} \sum_{a} \pi(a|s) \underbrace{\left( \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v_k(s') \right)}_{q_k(s,a)}, \quad s \in \mathcal{S} \\[2mm]
@@ -35,20 +37,16 @@
 	a_k^*(s)=\arg\max_{a}q_k(s,a)
 \end{gather*}
 \begin{itemize}
-	\item[\faAngleRight] Value update
+	\item Value update
 \end{itemize}
 \begin{gather*}
 	v_{k+1}(s) = \sum_{a} \pi_{k+1}(a|s) \underbrace{\left( \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v_k(s') \right)}_{q_k(s,a)}, \quad s \in \mathcal{S} \\[2mm]
 	v_{k+1}(s) = \max_{a}q_k(s,a)
 \end{gather*}
+\subsubsection*{Summary}
 \begin{itemize}
-	\item[{\faHandPointRight[regular]}] Summary
-\end{itemize}
-\begin{equation*}
-	v_k(s) \to q_k(s,a) \to \text{new greedy policy $\pi_{k+1}(s)$} \to \text{new value $v_{k+1}(s)$} = \max_{a}q_k(s,a)
-\end{equation*}
-\begin{itemize}
-	\item[\faPen] $v_k$ is not a state value, $q_k$ is also not an action value. 
+	\item \( v_k(s) \to q_k(s,a) \to \text{new greedy policy}\ \pi_{k+1}(s) \to \text{new value}\ v_{k+1}(s) = \max_{a}q_k(s,a) \) 
+	\item \(v_k\) is not a state value, \(q_k\) is also not an action value.
 \end{itemize}
 
 \begin{algorithm}[H]

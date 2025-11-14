@@ -18,7 +18,6 @@ A policy $\pi^*$ is optimal if $v_{\pi^*}(s)\geq v_\pi(s)$ for all $s\in\mathcal
 		&= \max_{\pi(s) \in \Pi(s)} \sum_{a \in \mathcal{A}} \pi(a|s) q(s,a)
 	\end{split}
 \end{equation*}
-The optimal policy $\pi(s)$ is the one that selects the action that has the greatest value of $q(s,a)$.
 
 \subsection*{Bellman optimality equation (matrix-vector form)}
 \begin{equation*}
@@ -66,7 +65,7 @@ The optimal policy $\pi(s)$ is the one that selects the action that has the grea
 \begin{equation*}
 	\sum_{a \in \mathcal{A}} \pi(a|s) q(s, a) \leq \sum_{a \in \mathcal{A}} \pi(a|s) \max_{a \in \mathcal{A}} q(s, a) = \max_{a \in \mathcal{A}} q(s, a),
 \end{equation*}
-\hspace{22mm}where the optimality is achieved when
+\hspace{22mm}where the equality is achieved when
 \begin{gather*}
 	\pi(a|s) = 
 	\begin{cases} 
@@ -76,8 +75,11 @@ The optimal policy $\pi(s)$ is the one that selects the action that has the grea
 	a^* = \arg\max_{a}q(s,q)
 \end{gather*}
 
+The optimal policy $\pi(s)$ is the one that selects the action that has the greatest value of $q(s,a)$.
+
 \subsection*{Contraction mapping theorem}
-Consider a function $f(x)$, where $x\in\mathbb{R}^d$ and $f:\mathbb{R}^d\to\mathbb{R}^d$. A point $x^*$ is called a fixed point if
+\subsubsection*{Definition (Contraction mapping)}
+Consider a function $f(x)$, where $x\in\mathbb{R}^d$ and $f:\mathbb{R}^d\to\mathbb{R}^d$. A point $x^*$ is called a \emph{fixed point} if
 \begin{equation*}
 	f(x^*)=x^*.
 \end{equation*}
@@ -88,18 +90,17 @@ The function $f$ is a \textit{contraction mapping} (or \textit{contractive funct
 for any $x_1, x_2\in\mathbb{R}^d$.
 
 \begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Contraction Mapping Theorem)}}]
-	For any equation with the form $x=f(x)$ where $x$ and $f(x)$ are real vectors, if $f$ is a contraction mapping, then the following properties hold.
-	\begin{itemize}
-		\item[] Existence: There exists a fixed point $x^*$ satisfying $f(x^*)=x^*$.
-		\item[] Uniqueness: The fixed point $x^*$ is unique.
-		\item[] Algorithm: Consider the iterative process:
-		\begin{equation*}
-			x_{k+1}=f(x_k)\quad(k=0, 1, 2, \cdots)
-		\end{equation*}
-		Then, $x_k\to x^*$ as $k\to\infty$ for any initial guess $x_0$. Moreover, the convergence rate is exponentially fast.
-	\end{itemize}
+	For any equation with the form $x=f(x)$ where $x$ and $f(x)$ are real vectors, if $f$ is a contraction mapping, then the following properties hold.\\
+	
+	\(\circ\) Existence: There exists a fixed point $x^*$ satisfying $f(x^*)=x^*$.\\
+	\(\circ\) Uniqueness: The fixed point $x^*$ is unique.\\
+	\(\circ\) Algorithm: Consider the iterative process:
+	\begin{equation*}
+		x_{k+1}=f(x_k)\quad(k=0, 1, 2, \cdots)
+	\end{equation*}
+	Then, $x_k\to x^*$ as $k\to\infty$ for any initial guess $x_0$. Moreover, the convergence rate is exponentially fast.
 \end{tcolorbox}
-
+\vspace{3mm}
 \begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Contraction Property of \(f(v)\))}}]
 	The function $f(\boldsymbol{v})$ on the right-hand side of the BOE is a contraction mapping. In particular, for any $\boldsymbol{v}_1, \boldsymbol{v}_2\in\mathbb{R}^{|\mathcal{S}|}$, it holds that
 	\begin{equation*}
@@ -138,7 +139,7 @@ Therefore, \( v^* = v_{\pi^*} \) is the state value of \( \pi^* \), and the BOE 
 	\]
 	where \( v_\pi \) is the state value of \( \pi \), and \( \geq \) is an elementwise comparison.
 \end{tcolorbox}
-
+\vspace{3mm}
 \begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Greedy Optimal Policy)}}]
 	For any \( s \in \mathcal{S} \), the deterministic greedy policy
 	\[
