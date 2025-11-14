@@ -1,10 +1,12 @@
 \allowdisplaybreaks
-\chapter{Bellman Equation}
-\textbf{State value}: The expectation (or called expected value or mean) of $G_t$ is defined as the \textit{state-value function} or simply \textit{state value}:
+\chapter{State Values and Bellman Equation}
+\section*{State Values}
+The expectation (or called expected value or mean) of $G_t$ is defined as the \textit{state-value function} or simply \textit{state value}:
 \begin{gather*}
 	G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2 R_{t+3}+\dots \\
 	v_\pi(s)=\mathbb{E}\left[G_t|S_t=s\right]
 \end{gather*}
+
 \section*{Bellman Equation}
 \begin{align*}
 	v_{\pi}(s) &= \mathbb{E}[G_t | S_t = s] \\
@@ -25,10 +27,12 @@
 	&= \sum_{a \in \mathcal{A}} \pi(a | s) \left[ \sum_{r \in \mathcal{R}} p(r | s, a) r + \gamma \sum_{s' \in \mathcal{S}} p(s' | s, a) v_{\pi}(s') \right], \quad \text{for all } s \in \mathcal{S}.
 \end{align*}
 
-\subsection*{Matrix-vector Form of the Bellman Equation}
+\section*{Matrix-vector Form of the Bellman Equation}
 \begin{align*}
-	v_{\pi}(s) &= \sum_{a \in \mathcal{A}} \pi(a|s) \sum_{r \in \mathcal{R}} p(r|s, a) r + \gamma\sum_{s' \in \mathcal{S}}\sum_{a \in \mathcal{A}} \pi(a|s) p(s'|s, a)v_{\pi}(s') \\
-	&= r_{\pi}(s) + \gamma \sum_{s' \in \mathcal{S}} p_{\pi}(s'|s) v_{\pi}(s') \\
+	v_{\pi}(s) &= \sum_{a \in \mathcal{A}} \pi(a|s) \sum_{r \in \mathcal{R}} p(r|s, a) r + \gamma\sum_{a \in \mathcal{A}}\pi(a|s)\sum_{s' \in \mathcal{S}} p(s'|s, a)v_{\pi}(s') \\
+	&= r_{\pi}(s) + \gamma \sum_{s' \in \mathcal{S}} p_{\pi}(s'|s) v_{\pi}(s') \\[2mm]
+	&r_\pi(s) \doteq \sum_{a \in \mathcal{A}} \pi(a|s) \sum_{r \in \mathcal{R}} p(r|s,a) r \\
+	&p_\pi(s'|s) \doteq \sum_{a \in \mathcal{A}} \pi(a|s) p(s'|s,a) \\
 	&\Downarrow \\
 	v_{\pi}(s_i) &= r_{\pi}(s_i) + \gamma \sum_{s_j \in \mathcal{S}} p_{\pi}(s_j | s_i) v_{\pi}(s_j) \\
 	&\Downarrow \\
@@ -37,7 +41,7 @@
 	&\boldsymbol{r}_\pi=\left[r_\pi(s_1),r_\pi(s_2), \cdots,r_\pi(s_n)\right]^T \\
 	&\boldsymbol{P}_{\pi} \in \mathbb{R}^{n \times n}\ \text{with}\  \left[\boldsymbol{P}_\pi\right]_{ij}=p_\pi(s_j|s_i)
 \end{align*}
-\subsubsection*{Example}
+\subsection*{Example}
 \begin{align*}
 	\underbrace{\begin{bmatrix}
 			v_\pi(s_1) \\
@@ -67,24 +71,23 @@
 	\end{bmatrix}}_{\boldsymbol{v}_\pi}
 \end{align*}
 
-\subsubsection*{Solve state values}
+\section*{Solving State Values from the Bellman Equation}
 \begin{equation*}
 	\boldsymbol{v}_{\pi} = \boldsymbol{r}_{\pi}+\gamma\boldsymbol{P}_{\pi}\boldsymbol{v}_{\pi}
 \end{equation*}
-\begin{itemize}
-	\item[\faAngleRight] Closed-form solution
-		\begin{equation*}
-			\boldsymbol{v}_\pi=\left(\mathbf{I}-\gamma \boldsymbol{P}_\pi\right)^{-1}\boldsymbol{r}_\pi
-		\end{equation*}
-	\item[\faAngleRight] Iterative solution
-		\begin{gather*}
-			\boldsymbol{v}_{k+1} = \boldsymbol{r}_{\pi} + \gamma \boldsymbol{P}_{\pi} \boldsymbol{v}_k \\[2mm]
-			\boldsymbol{v}_k \to \boldsymbol{v}_\pi = (\mathbf{I} - \gamma \boldsymbol{P}_\pi)^{-1} \boldsymbol{v}_\pi, \quad k \to \infty
-		\end{gather*}
-\end{itemize}
+\subsection*{Closed-form solution}
+\begin{equation*}
+	\boldsymbol{v}_\pi=\left(\mathbf{I}-\gamma \boldsymbol{P}_\pi\right)^{-1}\boldsymbol{r}_\pi
+\end{equation*}
+\subsection*{Iterative solution}
+\begin{gather*}
+	\boldsymbol{v}_{k+1} = \boldsymbol{r}_{\pi} + \gamma \boldsymbol{P}_{\pi} \boldsymbol{v}_k \\[2mm]
+	\boldsymbol{v}_k \to \boldsymbol{v}_\pi = (\mathbf{I} - \gamma \boldsymbol{P}_\pi)^{-1} \boldsymbol{v}_\pi, \quad k \to \infty
+\end{gather*}
 
 \section*{Action value}
-\textbf{State value}: The average return the agent can get starting from a state.\par
+\textbf{State value}: The average return the agent can get starting from a state.
+
 \textbf{Action value}: The average return the agent can get starting from a state and taking an action.
 \begin{gather*}
 	q_{\pi}(s, a) \doteq \mathbb{E}[G_t | S_t = s, A_t = a] \\
