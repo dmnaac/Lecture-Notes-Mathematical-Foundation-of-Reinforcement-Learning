@@ -35,21 +35,25 @@ where
 	\item When \( w_k < w^* \), we have \( g(w_k) < 0 \). Then, \\
 	\( w_{k+1} = w_k - a_k g(w_k) > w_k \) and \( w_{k+1} \) is closer to \( w^* \) than \( w_k \).
 \end{itemize}
-\subsection*{Theorem (Robbins-Monro theorem):}
-In the Robbins-Monro algorithm, if
-\begin{enumerate}[label={\arabic*)}]
-	\item \( 0 < c_1 \leq \nabla_w g(w) \leq c_2 \) for all \( w \);
-	\item \( \sum_{k=1}^{\infty} a_k = \infty \)\quad and \quad \( \sum_{k=1}^{\infty} a_k^2 < \infty \);
-	\item \( \mathbb{E}[\eta_k | \mathcal{H}_k] = 0 \)\quad and \quad \( \mathbb{E}[\eta_k^2 | \mathcal{H}_k] < \infty \);
-\end{enumerate}
-where \( \mathcal{H}_k = \{ w_k, w_{k-1}, \ldots \} \), then \( w_k \) converges with probability 1 (w.p.1) to the root \( w^* \) satisfying \( g(w^*) = 0 \).
-\vspace{5mm}
+
+\begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Robbins-Monro Theorem)}}]
+	In the Robbins-Monro algorithm, if
+	\vspace{2mm}
+	\begin{enumerate}[label={\arabic*)},itemsep=2mm]
+		\item \( 0 < c_1 \leq \nabla_w g(w) \leq c_2 \) for all \( w \);
+		\item \( \sum_{k=1}^{\infty} a_k = \infty \)\quad and \quad \( \sum_{k=1}^{\infty} a_k^2 < \infty \);
+		\item \( \mathbb{E}[\eta_k | \mathcal{H}_k] = 0 \)\quad and \quad \( \mathbb{E}[\eta_k^2 | \mathcal{H}_k] < \infty \);
+	\end{enumerate}
+	\vspace{2mm}
+	where \( \mathcal{H}_k = \{ w_k, w_{k-1}, \ldots \} \), then \( w_k \) converges with probability 1 (w.p.1) to the root \( w^* \) satisfying \( g(w^*) = 0 \).
+\end{tcolorbox}
+
 \begin{itemize}
-	\item[{\faBookmark[regular]}] $w_k$ \emph{converges with probability 1} means that as $k \to \infty$ $w_k$ gets closer and closer to some fixed value -- almost surely.
-	\item[] In probability terms, ``with probability 1'' is called almost sure convergence. It means that the set of outcomes where $w_k$ does not converge has probability zero. So while there might be some extremely rare scenarios where it does not converge, those are so rare they are considered negligible.
+	\item $w_k$ \emph{converges with probability 1} means that as $k \to \infty$ $w_k$ gets closer and closer to some fixed value -- almost surely.
+	\item In probability terms, ``with probability 1'' is called almost sure convergence. It means that the set of outcomes where $w_k$ does not converge has probability zero. So while there might be some extremely rare scenarios where it does not converge, those are so rare they are considered negligible.
 \end{itemize}
-\vspace{5mm}
-Explanation of the three conditions:
+
+\subsubsection*{Explanation of the three conditions}
 \begin{enumerate}[label={\arabic*)}]
 	\item \( 0 < c_1 \leq \nabla_w g(w) \leq c_2 \) for all \( w \)
 	\begin{itemize}
@@ -68,10 +72,8 @@ Explanation of the three conditions:
 		\item An important special case is that \( \{\eta_k\} \) is an i.i.d. stochastic sequence satisfying \( \mathbb{E}[\eta_k] = 0 \) and \( \mathbb{E}[\eta_k^2] < \infty \). The observation error \( \eta_k \) is not required to be Gaussian.
 	\end{itemize}
 \end{enumerate}
-\vspace{5mm}
-\begin{itemize}
-	\item[{\faBookmark[regular]}] \( a_k \) is often selected as a \textcolor{blue}{sufficiently small constant} in many RL algorithms. Although the second condition is not satisfied in this case, the algorithm can still work effectively.
-\end{itemize}
+\vspace{3mm}
+\( a_k \) is often selected as a \textcolor{blue}{sufficiently small constant} in many RL algorithms. Although the second condition is not satisfied in this case, the algorithm can still work effectively.
 
 \section*{Stochastic Gradient Descent}
 To solve the following optimization problem

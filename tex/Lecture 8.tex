@@ -4,16 +4,16 @@ This chapter transitions from tabular methods for representing state/action valu
 
 \section*{Value Representation: From Table to Function}
 \begin{itemize}
-	\item[\faAngleRight] Idea: Approximate the state and action values using parameterized functions
+	\item Idea: Approximate the state and action values using parameterized functions
 	\begin{equation*}
 		\hat{v}(s, w) \approx v_{\pi}(s)
 	\end{equation*}
 	where \(w\in\mathbb{R}^m\) is called the parameter vector.
-	\item[\faAngleRight] Key Difference: How to access and assign the value of \(v(s)\).
-	\item[\faAngleRight] Advantage:
+	\item Key Difference: How to access and assign the value of \(v(s)\).
+	\item Advantage:
 		\begin{itemize}
-			\item[\faAngleDoubleRight] Storage: The dimension of \(w\) can be much smaller than \(|\mathcal{S}|\).
-			\item[\faAngleDoubleRight] Generalization: The parameter \(w\) is updated when a state \(s\) is visited, which can also update the values of other unvisited states.
+			\item Storage: The dimension of \(w\) can be much smaller than \(|\mathcal{S}|\).
+			\item Generalization: The parameter \(w\) is updated when a state \(s\) is visited, which can also update the values of other unvisited states.
 		\end{itemize}
 \end{itemize}
 
@@ -25,15 +25,15 @@ Denote \(v_\pi(s)\) and \(\hat{v}(s,w)\) as the true state value and an approxim
 	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right]
 \end{equation*}
 \begin{itemize}
-	\item[\faAngleRight] \(S \sim \text{Uniform}\) \\[2mm]
+	\item \(S \sim \text{Uniform}\) \\[2mm]
 	That is to treat all the states to be equally important by setting the probability of each state to \(\frac{1}{|\mathcal{S}|}\).
 \end{itemize}
 \begin{equation*}
 	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \frac{1}{|\mathcal{S}|} \sum_{s \in \mathcal{S}} (v_{\pi}(s) - \hat{v}(s, w))^2
 \end{equation*}
 \begin{itemize}
-	\item[\faAngleRight] \(S \sim \text{Stationary}\ \) \\[2mm]
-	The stationary distribution describes the \textit{long-term} behavior of a Markov decision process. Denote the stationary distribution of the Markov process under policy \(\pi\) as \(\{d_\pi\}_{s\in\mathcal{S}}\).
+	\item \(S \sim \text{Stationary}\ \) \\[2mm]
+	The \emph{stationary distribution} describes the \textit{long-term} behavior of a Markov decision process. Denote the stationary distribution of the Markov process under policy \(\pi\) as \(\{d_\pi\}_{s\in\mathcal{S}}\).
 \end{itemize}
 \begin{equation*}
 	J(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \sum_{s \in \mathcal{S}} d_{\pi}(s) (v_{\pi}(s) - \hat{v}(s, w))^2.
@@ -54,17 +54,17 @@ Use the stochastic gradient to replace the true gradient.
 	w_{t+1} = w_t + \alpha_t (v_{\pi}(s_t) - \hat{v}(s_t, w_t)) \nabla_w \hat{v}(s_t, w_t)
 \end{equation*}
 \begin{itemize}
-	\item[\faAngleRight] This algorithm is not implementable as it involves the unknown true state value \(v_\pi\).
-	\item[\faAngleRight] We can replace \(v_\pi\) with an approximation to make this algorithm implementable.
+	\item This algorithm is not implementable as it involves the unknown true state value \(v_\pi\).
+	\item We can replace \(v_\pi\) with an approximation to make this algorithm implementable.
 \end{itemize}
 Replace \(v_p(s_t)\) with an approximation.
 \begin{itemize}
-	\item[\faAngleRight] Monte Carlo method
+	\item Monte Carlo method
 	\begin{equation*}
 		w_{t+1} = w_t + \alpha_t (g_t - \hat{v}(s_t, w_t)) \nabla_w \hat{v}(s_t, w_t)
 	\end{equation*}
 	where \(g_t\) is the discounted return starting from \(s_t\) in an episode.
-	\item[\faAngleRight] TD learning with function approximation
+	\item TD learning with function approximation
 	\begin{equation*}
 		w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \hat{v}(s_{t+1}, w_t) - \hat{v}(s_t, w_t) \right] \nabla_w \hat{v}(s_t, w_t)
 	\end{equation*}
@@ -72,15 +72,15 @@ Replace \(v_p(s_t)\) with an approximation.
 \subsection*{Selection of function approximators}
 How to select the function \(\hat{v}(s,w)\)?
 \begin{itemize}
-	\item[\faAngleRight] Linear function \(\hat{v}(s,w)=\phi^T(s)w\) \\[3mm]
+	\item Linear function \(\hat{v}(s,w)=\phi^T(s)w\) \\[3mm]
 	\(\phi(s)\in\mathbb{R}^m\) is called the feature vector of \(s\). And thus,
 	\begin{gather*}
 		\nabla_w\hat{v}(s,w) = \phi(s) \\
 		\Downarrow \\
 		w_{t+1} = w_t + \alpha_t \left[ r_{t+1} + \gamma \phi^T(s_{t+1}) w_t - \phi^T(s_t) w_t \right] \phi(s_t)
 	\end{gather*}
-	This is the algorithm of TD learning with linear function approximation, which is called TD-Linear for short. In addition, the tabular representation is a special case of linear function approximation.
-	\item[\faAngleRight] Neural network (as a nonlinear function approximator) \\[3mm]
+	This is the algorithm of TD learning with linear function approximation, which is called \emph{TD-Linear} for short. In addition, the tabular representation is a special case of linear function approximation.
+	\item Neural network (as a nonlinear function approximator) \\[3mm]
 	The input of the NN is the state, the output is \(\hat{v}(s,w)\), and the network parameter is \(w\).
 \end{itemize}
 \subsection*{Theoretical analysis}
@@ -92,24 +92,24 @@ does not minimize the objective function defined earlier
 \begin{equation*}
 	J(w) = \mathbb{E}\left[ \left(v_\pi(S)-\hat{v}(S,w)\right)^2 \right].
 \end{equation*}
-Three objective functions:
+There are three objective functions:
 \begin{itemize}
-	\item[\faAngleRight] True value error
+	\item True value error
 	\begin{equation*}
-		J_E(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \|\hat{v}(w) - v_{\pi}\|_D^2
+		J_E(w) = \mathbb{E}\left[(v_{\pi}(S) - \hat{v}(S, w))^2\right] = \|\hat{v}(w) - v_{\pi}\|_D^2,
 	\end{equation*}
-	\item[\faAngleRight] Bellman error
+	\item Bellman error
 	\begin{equation*}
-		J_{BE}(w) = \|\hat{v}(w) - (r_{\pi} + \gamma P_{\pi} \hat{v}(w))\|_D^2 \doteq \|\hat{v}(w) - T_{\pi}(\hat{v}(w))\|_D^2
+		J_{BE}(w) = \|\hat{v}(w) - (r_{\pi} + \gamma P_{\pi} \hat{v}(w))\|_D^2 \doteq \|\hat{v}(w) - T_{\pi}(\hat{v}(w))\|_D^2,
 	\end{equation*}
 	where \(T_\pi(x) \doteq r_\pi + \gamma P_\pi x\).
-	\item[\faAngleRight] Projected Bellman error
+	\item Projected Bellman error
 	\begin{equation*}
-		J_{PBE}(w) = \|\hat{v}(w) - M T_{\pi}(\hat{v}(w))\|_D^2
+		J_{PBE}(w) = \|\hat{v}(w) - M T_{\pi}(\hat{v}(w))\|_D^2,
 	\end{equation*}
 	where \(M\) is a projection matrix.
 \end{itemize}
-The TD-Linear algorithm minimizes the projected Bellman error.
+The TD-Linear algorithm minimizes the \emph{projected Bellman error}.
 
 \section*{TD Learning of Action Values based on Function Approximation}
 \subsection*{Sarsa with function approximation}
@@ -158,7 +158,7 @@ When \(w_T\) is fixed, the gradient of \(J\) can be easily obtained as
 	
 	\begin{algorithmic}[1]
 		\State Initialization: A main network and a target network with the same initial parameter.
-		\State Store the experience samples generated by $\pi_b$ in a replay buffer $\mathcal{B} = \{(s, a, r, s')\}$
+		\State Store the experience samples generated by $\pi_b$ in a \textbf{replay buffer} $\mathcal{B} = \{(s, a, r, s')\}$
 		\Repeat
 		\State Uniformly draw a mini-batch of samples from $\mathcal{B}$
 		\For{each sample $(s, a, r, s')$ in the mini-batch}

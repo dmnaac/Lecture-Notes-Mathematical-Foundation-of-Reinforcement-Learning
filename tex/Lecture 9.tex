@@ -32,14 +32,14 @@ The metric is defined as:
 where \(d(s)\) is the weight of state \(s\), representing a probability distribution.
 \subsubsection*{Distribution selection}
 \begin{itemize}
-	\item[\faAngleRight] \(d\) independent of policy \(\pi\) \((d_0)\) :
+	\item \(d\) independent of policy \(\pi\) \((d_0)\) :
 	\begin{itemize}
-		\item[\faAngleDoubleRight] \(d_0(s)=\frac{1}{|S|}\) (all states equally important)
-		\item[\faAngleDoubleRight] \(d_0(s_0)=1\), \(d_0(s\neq s_0)=0\) (focus on specific state \(s_0\))
+		\item \(d_0(s)=\frac{1}{|S|}\) (all states equally important)
+		\item \(d_0(s_0)=1\), \(d_0(s\neq s_0)=0\) (focus on specific state \(s_0\))
 	\end{itemize}
-	\item[\faAngleRight] d dependent on policy \(\pi\) \((d_\pi)\) : 
+	\item d dependent on policy \(\pi\) \((d_\pi)\) : 
 	\begin{itemize}
-		\item[\faAngleDoubleRight] \(d_\pi\) is the stationary distribution under \(\pi\), satisfying \(d_\pi P_\pi=d_\pi\), where \(P_\pi\) is the state transition probability matrix.
+		\item \(d_\pi\) is the stationary distribution under \(\pi\), satisfying \(d_\pi P_\pi=d_\pi\), where \(P_\pi\) is the state transition probability matrix.
 	\end{itemize}
 \end{itemize}
 \subsubsection*{Equivalent definition}
@@ -82,8 +82,8 @@ Here, \(r(s, a) = \mathbb{E}[R|s, a] = \sum_{r} r p(r|s, a)\).
 	\end{tabular}
 \end{table}
 \begin{itemize}
-	\item[\faAngleRight] The two metrics can be defined in either the discounted case where \(\gamma\in(0,1)\) or the undiscounted case where \(\gamma=1\).
-	\item[\faAngleRight] The two metrics are equivalent in the discounted case:
+	\item The two metrics can be defined in either the discounted case where \(\gamma\in(0,1)\) or the undiscounted case where \(\gamma=1\).
+	\item The two metrics are equivalent in the discounted case:
 	\begin{equation*}
 		\bar{r}_\pi = (1-\gamma)\bar{v}_\pi
 	\end{equation*}
@@ -166,16 +166,16 @@ There are different methods to approximate \(q_\pi(s_t,a_t)\). If \(q_t(s_t,a_t)
 	&= \pi(a_t|s_t, \theta_t) + \alpha \beta_t \left\| \nabla_\theta \pi(a_t|s_t, \theta_t) \right\|^2
 \end{align*}
 \begin{itemize}
-	\item[\faAngleRight] \(\beta_t\geq 0\), the probability of choosing \((s_t,a_t)\) is enhanced:
+	\item \(\beta_t\geq 0\), the probability of choosing \((s_t,a_t)\) is enhanced:
 	\begin{equation*}
 		\pi(a_t|s_t,\theta_{t+1}) > \pi(a_t|s_t,\theta_t)
 	\end{equation*}
-	\item[\faAngleRight] \(\beta_t<0\), the probability of choosing \((s_t,a_t)\) decreases:
+	\item \(\beta_t<0\), the probability of choosing \((s_t,a_t)\) decreases:
 	 \begin{equation*}
 	 	\pi(a_t|s_t,\theta_{t+1}) < \pi(a_t|s_t,\theta_t)
 	 \end{equation*}
-	\item[\faAngleRight] \(\beta_t \propto q_t(s_t,a_t)\), if \(q_t(s_t,a_t)\) is large, then \(\beta_t\) is large. Therefore, the algorithm intends to enhance actions with larger values.
-	\item[\faAngleRight] \(\beta_t \propto \frac{1}{\pi(a_t|s_t,\theta_t)}\), if \(\pi(a_t|s_t,\theta_t)\) is small, then \(\beta_t\) is large. Therefore, the algorithm intends to explore actions that have low probabilities.
+	\item \(\beta_t \propto q_t(s_t,a_t)\), if \(q_t(s_t,a_t)\) is large, then \(\beta_t\) is large. Therefore, the algorithm intends to enhance actions with larger values.
+	\item \(\beta_t \propto \frac{1}{\pi(a_t|s_t,\theta_t)}\), if \(\pi(a_t|s_t,\theta_t)\) is small, then \(\beta_t\) is large. Therefore, the algorithm intends to explore actions that have low probabilities.
 \end{itemize}
 \vspace{5mm}
 \begin{algorithm}[H]
@@ -185,7 +185,9 @@ There are different methods to approximate \(q_\pi(s_t,a_t)\). If \(q_t(s_t,a_t)
 	
 	\begin{algorithmic}[1]
 		\For{the $k$th iteration}
-		\State Select $s_0$ and generate an episode following $\pi(\theta_k)$. Suppose the episode is $\{s_0, a_0, r_1, \dots, s_{T-1}, a_{T-1}, r_T\}$.
+		\State Select $s_0$ and generate an episode following $\pi(\theta_k)$:
+		
+		Suppose the episode is $\{s_0, a_0, r_1, \dots, s_{T-1}, a_{T-1}, r_T\}$.
 		\For{$t = 0, 1, \dots, T-1$}
 		\State $q_t(s_t, a_t) = \sum_{k=t+1}^{T} \gamma^{k-t-1} r_k$ \Comment{Value update}
 		\State $\theta_{t+1} = \theta_t + \alpha \nabla_\theta \ln \pi(a_t|s_t, \theta_t) q_t(s_t, a_t)$ \Comment{Policy update}

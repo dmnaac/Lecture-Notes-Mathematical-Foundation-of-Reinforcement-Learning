@@ -2,7 +2,7 @@
 \chapter{Temporal-Difference Methods}
 
 \section*{TD Learning of State Values}
-\subsection*{Algorithm Description}
+\subsection*{Algorithm description}
 \begin{align*}
 	v_{t+1}(s_t) &= v_t(s_t) - \alpha_t(s_t)\bigl[v_t(s_t) - \left[r_{t+1} + \gamma v_t(s_{t+1})\right]\bigr], \tag{1}\\
 	v_{t+1}(s) &= v_t(s), \quad \forall s \neq s_t, \tag{2}\label{2}
@@ -14,7 +14,7 @@ where
 	\item[] \(\alpha_t(s_t)\) is the learning rate for \(s_t\) at time \(t\).
 \end{itemize}
 The update in (\ref{2}) will be omitted when the context is clear.
-\subsection*{Algorithm Properties}
+\subsection*{Property analysis}
 \begin{equation*}
 \underbrace{v_{t+1}(s_t)}_{\text{new estimate}} = \underbrace{v_t(s_t)}_{\text{current estimate}} - \alpha_t(s_t) \Bigl[
 \overbrace{
@@ -22,15 +22,16 @@ The update in (\ref{2}) will be omitted when the context is clear.
 }^{\text{TD error } \delta_t}
 \Bigr]
 \end{equation*}
+\vspace{2mm}
 \begin{itemize}
-	\item[\faAngleRight] TD target: the algorithm drives \(v(s_t)\) towards \(\bar{v}_t\). 
-	\item[\faAngleRight] TD error: it is a difference between two consequent time steps and reflects deficiency between \(v_t\) and \(v_\pi\).
+	\item TD target: the algorithm drives \(v(s_t)\) towards \(\bar{v}_t\). 
+	\item TD error: it is a difference between two consequent time steps and reflects deficiency between \(v_t\) and \(v_\pi\).
 	\begin{equation*}
 		\mathbb{E}[\delta_{\pi,t} \vert S_t = s_t] = v_{\pi}(s_t) - \mathbb{E}[R_{t+1} + \gamma v_{\pi}(S_{t+1}) \vert S_t = s_t] = 0.
 	\end{equation*}
 	\begin{itemize}
-		\item[\faAngleDoubleRight] If \(v_t=v_\pi\), then \(\delta_t\) should be zero (in the expectation sense).
-		\item[\faAngleDoubleRight] Hence, if \(\delta_t\) is not zero, then \(v_t\) is not equal to \(v_\pi\).
+		\item If \(v_t=v_\pi\), then \(\delta_t\) should be zero (in the expectation sense).
+		\item Hence, if \(\delta_t\) is not zero, then \(v_t\) is not equal to \(v_\pi\).
 	\end{itemize}
 \end{itemize}
 
@@ -66,26 +67,26 @@ where
 	\item[] \(r_k, s'_k\) are the samples of \(R, S'\) obtained at the \(k\)th step.
 \end{itemize}
 \vspace{5mm}
-\faAngleRight\ The RM algorithm above has two assumptions:
+The RM algorithm above has two assumptions:
 \begin{itemize}
-	\item[\faAngleDoubleRight] We must have the experience set \(\left\{(s,r,s')\right\}\) for \(k=1,2,3,\dots\)
-	\item[\faAngleDoubleRight] We assume that \(v_\pi(s')\) is already known for any \(s'\).
+	\item We must have the experience set \(\left\{(s,r,s')\right\}\) for \(k=1,2,3,\dots\)
+	\item We assume that \(v_\pi(s')\) is already known for any \(s'\).
 \end{itemize}
-\faAngleRight\ To remove the two assumptions above, we can modify them:
+To remove the two assumptions above, we can modify:
 \begin{itemize}
-	\item[\faAngleDoubleRight] $\{(s, r, s')\}$ is changed to $\{(s_t, r_{t+1}, s_{t+1})\}$ so that the algorithm can utilize the sequential samples in an episode.
-	\item[\faAngleDoubleRight] $v_{\pi}(s')$ is replaced by an estimate of it because we don't know it in advance.
+	\item $\{(s, r, s')\}$ is changed to $\{(s_t, r_{t+1}, s_{t+1})\}$ so that the algorithm can utilize the sequential samples in an episode.
+	\item $v_{\pi}(s')$ is replaced by an estimate of it because we don't know it in advance.
 \end{itemize}
 \subsection*{Algorithm Convergence}
 \begin{tcolorbox}[colframe=SeaGreen!20, colback=white, coltitle=black, title={\textbf{Theorem (Convergence of TD Learning)}}]
-	By the TD algorithm
+	Given a policy \(\pi\), by the TD algorithm
 	\[ v_{t+1}(s_t) = v_t(s_t) - \alpha_t(s_t)\bigl[v_t(s_t) - \left[r_{t+1} + \gamma v_t(s_{t+1})\right]\bigr] , \]
 	$v_t(s)$ converges with probability 1 to $v_{\pi}(s)$ for all $s \in \mathcal{S}$ as $t \to \infty$ if $\sum_t \alpha_t(s) = \infty$ and $\sum_t \alpha_t^2(s) < \infty$ for all $s \in \mathcal{S}$.
 \end{tcolorbox}
-Remarks:
+
 \begin{itemize}
-	\item[\faAngleRight] This theorem says the TD algorithm can find the state value for a given policy \(\pi\).
-	\item[\faAngleRight] The learning rate \(\alpha\) is often selected as a small positive constant.
+	\item This theorem says the TD algorithm can find the state value for a given policy \(\pi\).
+	\item The learning rate \(\alpha\) is often selected as a small positive constant.
 \end{itemize}
 
 \section*{Sarsa and Q-learning}
@@ -125,18 +126,15 @@ Different TD algorithms have different \(\bar{q}_t\).
 \end{table}
 
 \begin{itemize}
-	\item[\faAngleRight] Sarsa and MC learning are two extreme cases of \(n\)-step Sarsa.
-\end{itemize}
-\vspace{3mm}
-\begin{itemize}
-	\item[\faAngleRight] Behavior policy: the one used to generate experience samples.
-	\item[\faAngleRight] Target policy: the one that is constantly updated to converge to an optimal policy.
-	\item[\faAngleRight] On-policy learning: the behavior policy is the same as the target policy.
-	\item[\faAngleRight] Off-policy learning: the behavior policy is different from the target policy.
-	\item[\faAngleRight] The advantage of off-policy learning: it can learn optimal policies based on the experience samples generated by other policies. If we can use a policy with a strong exploration ability to generate episodes and then use off-policy learning to learn optimal policies, the learning efficiency would be significantly increased.
-	\item[\faAngleRight] To determine if an algorithm is on-policy or off-policy:
+	\item Sarsa and MC learning are two extreme cases of \(n\)-step Sarsa.
+	\item Behavior policy: The one used to generate experience samples.
+	\item Target policy: The one that is constantly updated to converge to an optimal policy.
+	\item On-policy learning: The behavior policy is the same as the target policy.
+	\item Off-policy learning: The behavior policy is different from the target policy.
+	\item The advantage of off-policy learning: It can learn optimal policies based on the experience samples generated by other policies. If we can use a policy with a strong exploration ability to generate episodes and then use off-policy learning to learn optimal policies, the learning efficiency would be significantly increased.
+	\item To determine if an algorithm is on-policy or off-policy:
 		\begin{itemize}
-			\item[\faAngleDoubleRight] check what the algorithm does mathematically,
-			\item[\faAngleDoubleRight] check what things are required to implement the algorithm.
+			\item Check what the algorithm does mathematically,
+			\item Check what things are required to implement the algorithm.
 		\end{itemize}
 \end{itemize}
