@@ -19,13 +19,13 @@
 
 \section*{Mean Estimation}
 \begin{itemize}
-	\item[{\faBookmark[regular]}] Model-based 
+	\item Model-based 
 \end{itemize}
 \begin{equation*}
 	\mathbb{E}[X] = \sum_{x \in \mathcal{X}} p(x) x
 \end{equation*}
 \begin{itemize}
-	\item[{\faBookmark[regular]}] Model-free 
+	\item Model-free 
 \end{itemize}
 \begin{equation*}
 	\mathbb{E}[X] \approx \bar{x} = \frac{1}{n} \sum_{j=1}^{n} x_j
@@ -34,7 +34,7 @@
 
 \hspace{2.4em} When $n\to\infty, \bar{x}\to\mathbb{E}[X]$.
 
-\section*{MC Basic}
+\section*{MC Basic: The Simplest MC-based Algorithm}
 \begin{center}
 	\begin{tikzpicture}[scale=0.8]
 		\draw[rounded corners,thick]	(0,0) rectangle (4.5,1.5)
@@ -48,34 +48,31 @@
 \vspace{5mm}
 
 \begin{itemize}
-	\item[{\faBookmark[regular]}] Model-based
+	\item Model-based
 \end{itemize}
 \begin{equation*}
 	q_{\pi_k}(s,a) = \sum_{r} p(r|s,a) r + \gamma \sum_{s'} p(s'|s,a) v_{\pi_k}(s')
 \end{equation*}
 \begin{itemize}
-	\item[{\faBookmark[regular]}] Model-free 
+	\item Model-free 
 \end{itemize}
 \begin{align*}
-	q_{\pi_k}(s, a) &= \mathbb{E}[G_t \mid S_t = s, A_t = a] \\
+	q_{\pi_k}(s, a) &= \mathbb{E}[G_t | S_t = s, A_t = a] \\
 	&= \mathbb{E}[R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \ldots \mid S_t = s, A_t = a] \\
 	&\approx \frac{1}{n} \sum_{i=1}^{n} G_{\pi_k}^{(i)}(s, a)
 \end{align*}
-\begin{itemize}
-	\item[{\faBookmark[regular]}] The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
-\end{itemize}
+
+The fundamental idea of MC-based reinforcement learning is to use a model-free method estimating action values.
 
 \subsection*{Episode Length and Sparse Rewards}
 \begin{itemize}
-	\item[{\faBookmark[regular]}] episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
-	\item[{\faBookmark[regular]}] episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
-	\item[{\faBookmark[regular]}] Sparse reward refers to the scenario in which no positive rewards can be obtained unless the target is reached.
+	\item episode length $\uparrow\quad\Rightarrow\quad$ policy and value estimates $\rightarrow$ optimal ones.
+	\item episode length $\uparrow\quad\Rightarrow\quad$ states closer to target posses nonzero values earlier than those further.
+	\item Sparse reward refers to the scenario in which no positive rewards can be obtained unless the target is reached.
 \end{itemize}
 
 \section*{MC Exploring Starts}
-\begin{itemize}
-	\item[{\faBookmark[regular]}] Every time a state-action pair appears in an episode, it is called a \emph{visit}.
-\end{itemize}
+Every time a state-action pair appears in an episode, it is called a \emph{visit}.
 
 \begin{algorithm}[H]
 	\caption*{\textbf{Algorithm 5.2:} MC Exploring Starts (an efficient variant of MC Basic)}
@@ -107,13 +104,9 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 
 \section*{MC $\epsilon$-Greedy: Learning without Exploring Starts}
 \subsection*{$\epsilon$-greedy policies}
-\begin{itemize}
-	\item[{\faBookmark[regular]}] A policy is \emph{soft} if it assigns a positive probability to every action in every state, thereby satisfying the exploring starts condition.
-\end{itemize}
+A policy is \emph{soft} if it assigns a positive probability to every action in every state, thereby satisfying the exploring starts condition.
 
-\begin{itemize}
-	\item[{\faBookmark[regular]}] An $\epsilon$-greedy policy is a stochastic policy that has a higher chance of choosing the \emph{greedy action} and the same positive probability of taking any other action.
-\end{itemize}
+An $\epsilon$-greedy policy is a stochastic policy that has a higher chance of choosing the \emph{greedy action} and the same positive probability of taking any other action.
 \begin{equation*}
 	\pi(a|s) = 
 	\begin{cases} 
@@ -121,9 +114,9 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 		\dfrac{\epsilon}{|\mathcal{A}(s)|}, & \text{for the other } |\mathcal{A}(s)| - 1 \text{ actions},
 	\end{cases}
 \end{equation*}
-\hspace{2.4em} where $\epsilon\in [0, 1]$ and $|\mathcal{A}(s)|$ denotes the number of actions associated with $s$.\\
+where $\epsilon\in [0, 1]$ and $|\mathcal{A}(s)|$ denotes the number of actions associated with $s$.
 
-\hspace{2.4em} When $\epsilon=0$, $\epsilon$-greedy becomes greedy,
+When $\epsilon=0$, $\epsilon$-greedy becomes greedy,
 \begin{equation*}
 	\pi(a|s) = 
 	\begin{cases} 
@@ -132,7 +125,7 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 	\end{cases}
 \end{equation*}
 
-\hspace{2.4em} When $\epsilon=1$,
+When $\epsilon=1$, \(\epsilon\)-greedy becomes uniform
 \begin{equation*}
 	\pi(a|s) = 
 	\begin{cases} 
@@ -185,8 +178,8 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 
 \section*{Exploration and Exploitation of $\epsilon$-greedy Policies}
 \begin{itemize}
-	\item[{\faBookmark[regular]}] Exploration means the policy can possibly take as many actions as possible.
-	\item[{\faBookmark[regular]}] Exploitation means the improved policy should take the greedy action that has the greatest action value.
+	\item Exploration means the policy can possibly take as many actions as possible.
+	\item Exploitation means the improved policy should take the greedy action that has the greatest action value.
 \end{itemize}
 \vspace{5mm}
 \begin{center}
@@ -202,5 +195,5 @@ The \emph{exploring starts} condition requires sufficiently many episodes starti
 \end{center}
 \vspace{5mm}
 \begin{itemize}
-	\item[\faAngleDoubleRight] A common strategy involves initializing $\epsilon$ with a high value to promote extensive exploration, followed by a gradual reduction to ensure convergence toward an optimal policy.
+	\item A common strategy involves initializing $\epsilon$ with a high value to promote extensive exploration, followed by a gradual reduction to ensure convergence toward an optimal policy.
 \end{itemize}
