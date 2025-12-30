@@ -1,0 +1,9 @@
+\allowdisplaybreaks
+\chapter{Soft Actor-Critic Algorithm}
+The soft actor-critic (SAC) algorithm incorporates policy entropy maximization into the training, and its learning target \(\pi_*\) can be formulated as follows:
+\begin{equation*}
+	\pi^* = \underset{\pi}{\text{argmax}} \, \mathbb{E}_{(s_t,a_t) \sim \rho_\pi} \left[ \underbrace{\sum\nolimits_{t} r\left(s_t, a_t\right)}_{\text{return}} + \underbrace{\alpha \mathcal{H}\left(\pi\left(\cdot \vert s_t\right)\right)}_{\text{entropy}} \right]
+\end{equation*}
+where \(s_t, a_t\), and \(r_t\) represent environment state, agent's action, and reward respectively.
+
+The \(\mathcal{H}\) represents the policy entropy that indicates the randomness of the current strategy. The \(\alpha\) is the temperature parameter that determines the relative importance of the entropy versus the return. Therefore, the temperature parameter directly influences the agent's behavior. Lower temperatures encourage conservatism, while higher temperatures foster activity. An active agent tends to take random actions and generate diverse experiences.
