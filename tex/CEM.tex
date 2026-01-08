@@ -1,0 +1,98 @@
+\allowdisplaybreaks
+\chapter{Cross-Entropy Method}
+The \textbf{Cross-Entropy Method (CEM)} is a model-free, policy optimization algorithm that originates from the field of \textbf{estimation theory} and \textbf{Monte Carlo sampling}. Unlike gradient-based methods (e.g., Policy Gradient), CEM optimizes policies by iteratively sampling candidate solutions, selecting high-performing ones (with higher return), and updating the policy distribution to concentrate on these elite samples. Its mathematical foundation relies on three core components: \textbf{cross-entropy minimization}, \textbf{importance sampling}, and \textbf{elite selection}.
+
+CEM is typically applied to episodic tasks with finite horizon \(T\). CEM assumes a parametric stochastic policy \(\pi_\theta(a|s)\), where \(\theta\) is the policy parameter vector, \(s\in\mathcal{S}\) is the state, and \(a\in\mathcal{A}\) is the action. A common choice (and the default for CEM) is a \textbf{Gaussian policy} for continuous action space:
+\begin{equation*}
+	\pi_\theta(a|s) = \mathcal{N}\bigl(a; \mu(s; \theta), \Sigma(s; \theta)\bigr)
+\end{equation*}
+where \(\mu\) is the mean vector and \(\Sigma\) is the covariance matrix (often diagonal for simplicity). For discrete action spaces, a \textbf{categorical policy} is used:
+\begin{equation*}
+	\pi_\theta(a|s) = \text{Cat}\bigl(a; \phi(s; \theta)\bigr)
+\end{equation*}
+where \(\phi(s;\theta)\) is a probability vector over actions (sum to 1).
+
+The goal is to maximize the expected return (cumulative discounted reward) of the policy:
+\begin{equation*}
+	J(\theta) = \mathbb{E}_{\tau\sim\pi_\theta}\left[R(\tau)\right]
+\end{equation*}
+where \(\tau=(s_1, a_1, r_1, \dots, s_T, a_T, r_T)\) is an episode trajectory, and \(R(\tau)=\sum_{t=1}^{T}\gamma_{t-1}r_t\) is the return of the trajectory (\(\gamma\in[0,1]\) is the discount factor).
+
+CEM does not directly maximize \(J(\theta)\). Instead, it optimizes the policy to maximize the probability of generating high-return trajectories -- a proxy objective that is easier to compute via sampling.
+
+\section*{The Theoretical Foundation}
+The name ``Cross-Entropy Method" comes from its original purpose in statistics: estimating the parameters of a target distribution by minimizing the cross-entropy between a parametric distribution and the target distribution.
+\subsection*{Cross-Entropy between two distributions}
+For two probability distributions \(P\) (target) and \(Q_\theta\) (parametric model), the cross-entropy is defined as
+\begin{equation*}
+	H(P, Q_\theta) = -\mathbb{E}_{x \sim P}\left[\log Q_\theta(x)\right].
+\end{equation*}
+
+The cross-entropy satisfies \(H(P,Q_\theta)=D_{\text{KL}}(P||Q_\theta) + H(P)\), where \(D_{\text{KL}}(P||Q_\theta)\) is the Kullback-Leibler divergence (a measure of dissimilarity between \(P\) and \(Q_\theta\)), and \(H(P)\) is the entropy of \(P\) (constant for a fixed target \(P\)).
+
+Minimizing \(H(P,Q_\theta)\) is equivalent to minimizing \(D_{\text{KL}}(P||Q_\theta)\), since \(H(P)\) does not depend on \(\theta\).
+
+\subsection*{Cross-Entropy method}
+The target distribution \(P^*\) is defined as the distribution over trajectories that yield returns above a certain threshold \(\rho\) (the ``elite threshold")
+\begin{equation*}
+	P^*(\tau) = \frac{\mathbb{I}\{R(\tau) \geq \rho\} \cdot \pi_{\theta_{\text{old}}}(\tau)}{Z}
+\end{equation*}
+where
+\begin{itemize}
+	\item \(\mathbb{I}\{\cdot\}\) is the indicator function,
+	\item \(\pi_{\theta_{\text{old}}}(\tau) = \prod_{t=1}^T \pi_{\theta_{\text{old}}}(a_t | s_t)\) is the probability of trajectory \(\tau\) under the current policy,
+	\item \(Z = \mathbb{E}_{\tau \sim \pi_{\theta_{\text{old}}}} \left[ \mathbb{I}\{ R(\tau) \geq \rho \} \right]\) is the normalization constant (probability of sampling an elite trajectory).
+\end{itemize}
+
+The core idea of CEM is to update the policy parameter \(\theta\) to minimize the cross-entropy between \(P^*\) and the new policy distribution \(\pi_\theta\)
+\begin{equation*}
+	\theta_{\text{new}} = \arg\min_\theta H(P^*, \pi_\theta) = \arg\min_\theta -\mathbb{E}_{\tau \sim P^*} \left[ \log \pi_\theta(\tau) \right]
+\end{equation*}
+
+\subsection*{Practical computation via elite samples}
+Since \(P^*\) is intractable (we cannot sample directly from it), CEM uses Monte Carlo sampling from the current policy \(\pi_{\theta_{\text{old}}}\) and selects the top-\(k\) elite trajectories (those with highest return). The cross-entropy minimization then reduces to fitting the new policy to these elite samples.
+
+For a Gaussian policy, this is especially simple: the optimal mean \(\mu_{\text{new}}\) is the sample mean of the actions in elite trajectories, and the optimal covariance \(\Sigma_{\text{new}}\) is the sample covariance of these actions. For a categorical policy, it is the sample frequency of actions in elite trajectories.
+
+\section*{Importance Sampling}
+In some variants of CEM (e.g., the ``Importance Sampling CEM"), importance weights are used to correct for the bias introduced by sampling from the old policy. The weighted cross-entropy objective is
+\begin{equation*}
+	\theta_{\text{new}} = \arg\min_\theta\ -\sum_{\tau \in \text{Elite}} w(\tau) \cdot \log \pi_\theta(\tau)
+\end{equation*}
+where the importance weight is defined as
+\begin{equation*}
+	w(\tau) = \frac{\pi_{\theta_{\text{new}}}(\tau)}{\pi_{\theta_{\text{old}}}(\tau)}.
+\end{equation*}
+
+This adjustment ensures that the update accounts for the difference between the old and new policy distributions, reducing bias in high-dimensional action spaces.
+
+\begin{algorithm}[H]
+	\caption*{\textbf{Algorithm:} Cross-Entropy Method}
+	The full CEM algorithm is a loop of sampling, elite selection, and policy update. \\[2mm]
+	\textbf{Input:} policy initial parameters \(\theta_0 = (\mu_0,\Sigma_0)\), number of samples per iteration \(N\), elite fraction \(\alpha\), number of iterations \(K\).
+	
+	\begin{algorithmic}[1]
+		\For{Iteration \(i=0, 1, \dots, K-1\)}
+			\State Generate \(N\) trajectories \(\left\{\tau_1,\dots,\tau_N\right\}\) by rolling out the current policy \(\pi_{\theta_{i}}\), and compute the return \(R(\tau_j)\) of each trajectory;
+			\State Sort the trajectories by return, and select the top \(M=\alpha N\) elite trajectories;
+			\State For each elite trajectory \(\tau=(s_1,a_1,\dots,s_T,a_T)\), collect all action vectors \(\left\{a_1,a_2,\dots,a_T\right\}\) into a dataset \(\mathcal{D}_{\text{elite}}\);
+			\State New mean: \(\mu_{i+1}=\frac{1}{|\mathcal{D}_{\text{elite}}|}\Sigma_{a\in\mathcal{D}_{\text{elite}}}a\);
+			\State New covariance: \(\Sigma_{i+1} = \frac{1}{|\mathcal{D}_{\text{elite}}|} \sum_{a \in \mathcal{D}_{\text{elite}}} \left(a - \mu_{i+1}\right)\left(a - \mu_{i+1}\right)^\top + \epsilon I\);
+			\State \(\theta_{i+1} = (\mu_{i+1}, \Sigma_{i+1})\);
+		\EndFor
+		\State Return the final \(\theta\).
+	\end{algorithmic}
+\end{algorithm}
+
+\section*{Mathematical Properties of CEM}
+\subsection*{Convergence}
+Under mild conditions (e.g., bounded returns, sufficiently large sample size \(N\)), CEM converges to a local optimum of the return function \(J(\theta)\). The convergence rate depends on the elite fraction \(\alpha\): smaller \(\alpha\) (more selective) leads to faster convergence but higher variance, while larger \(\alpha\) reduces variance but slows convergence.
+\subsection*{Computational complexity}
+CEM is computationally efficient because it avoids gradient computation (unlike Policy Gradient or Actor-Critic methods). Each iteration has complexity \(O(N\cdot T+M\cdot d)\), where \(d\) is the dimension of the action space. This makes CEM suitable for high-dimensional action spaces where gradient methods are slow.
+\subsection*{Exploration vs. exploitation}
+CEM balances exploration and exploitation via the covariance matrix \(\Sigma\):
+\begin{itemize}
+	\item Early iterations: \(\Sigma\) is large \(\to\) policy explores widely.
+	\item Late iterations: \(\Sigma\) shrinks \(\to\) policy exploits high-performing actions.
+\end{itemize}
+Some variants add exploration noise to \(\Sigma\) to prevent premature convergence to a local optimum.
